@@ -1,0 +1,83 @@
+{
+  "consulta": "dentista em Campinas, SP",
+  "places": [
+    {
+      "id": "ChIJ_exemplo_001",
+      "displayName": {
+        "text": "Clínica Sorriso Fictício",
+        "languageCode": "pt-BR"
+      },
+      "formattedAddress": "Rua Exemplo, 100 - Centro, Campinas - SP",
+      "nationalPhoneNumber": "(19) 0000-0001",
+      "rating": 4.8,
+      "userRatingCount": 212,
+      "websiteUri": "https://sorrisoficticio.example",
+      "googleMapsUri": "https://maps.google.com/?cid=1",
+      "businessStatus": "OPERATIONAL",
+      "primaryTypeDisplayName": {
+        "text": "Dentista"
+      }
+    },
+    {
+      "id": "ChIJ_exemplo_002",
+      "displayName": {
+        "text": "Odonto Bairro Exemplo"
+      },
+      "formattedAddress": "Av. Modelo, 22 - Taquaral, Campinas - SP",
+      "nationalPhoneNumber": "(19) 0000-0002",
+      "rating": 4.6,
+      "userRatingCount": 9,
+      "googleMapsUri": "https://maps.google.com/?cid=2",
+      "businessStatus": "OPERATIONAL",
+      "primaryTypeDisplayName": {
+        "text": "Dentista"
+      }
+    },
+    {
+      "id": "ChIJ_exemplo_003",
+      "displayName": {
+        "text": "Dente Feliz Demo"
+      },
+      "formattedAddress": "Rua Teste, 5 - Cambuí, Campinas - SP",
+      "rating": 3.4,
+      "userRatingCount": 57,
+      "websiteUri": "https://instagram.com/dentefelizdemo",
+      "googleMapsUri": "https://maps.google.com/?cid=3",
+      "businessStatus": "OPERATIONAL",
+      "primaryTypeDisplayName": {
+        "text": "Dentista"
+      }
+    },
+    {
+      "id": "ChIJ_exemplo_004",
+      "displayName": {
+        "text": "Consultório Fechado Exemplo"
+      },
+      "formattedAddress": "Rua X, 9 - Campinas - SP",
+      "rating": 2.0,
+      "userRatingCount": 3,
+      "businessStatus": "CLOSED_PERMANENTLY"
+    },
+    {
+      "id": "ChIJ_exemplo_005",
+      "displayName": {
+        "text": "Ortodontia Sem Site Demo"
+      },
+      "formattedAddress": "Rua Y, 77 - Barão Geraldo, Campinas - SP",
+      "nationalPhoneNumber": "(19) 0000-0005",
+      "rating": 3.9,
+      "userRatingCount": 31,
+      "googleMapsUri": "https://maps.google.com/?cid=5",
+      "businessStatus": "OPERATIONAL",
+      "primaryTypeDisplayName": {
+        "text": "Ortodontista"
+      }
+    },
+    {
+      "id": "ChIJ_exemplo_002",
+      "displayName": {
+        "text": "Odonto Bairro Exemplo (duplicado)"
+      }
+    }
+  ]
+}

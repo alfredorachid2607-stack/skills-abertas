@@ -1,0 +1,4 @@
+﻿prioridade,motivos,nome,categoria,nota,avaliacoes,site,telefone,endereco,maps_url,place_id
+5,sem_site;nota_baixa,Ortodontia Sem Site Demo,Ortodontista,3.9,31,,(19) 0000-0005,"Rua Y, 77 - Barão Geraldo, Campinas - SP",https://maps.google.com/?cid=5,ChIJ_exemplo_005
+4,sem_site;poucas_avaliacoes,Odonto Bairro Exemplo,Dentista,4.6,9,,(19) 0000-0002,"Av. Modelo, 22 - Taquaral, Campinas - SP",https://maps.google.com/?cid=2,ChIJ_exemplo_002
+4,site_e_rede_social;nota_baixa,Dente Feliz Demo,Dentista,3.4,57,https://instagram.com/dentefelizdemo,,"Rua Teste, 5 - Cambuí, Campinas - SP",https://maps.google.com/?cid=3,ChIJ_exemplo_003

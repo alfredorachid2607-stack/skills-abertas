@@ -1,0 +1,18 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [{
+    "id": "000000000000000",
+    "changes": [{
+      "field": "messages",
+      "value": {
+        "messaging_product": "whatsapp",
+        "metadata": {"display_phone_number": "5511900000000", "phone_number_id": "000000000000001"},
+        "contacts": [{"wa_id": "551100000001", "profile": {"name": "Cliente Exemplo"}}],
+        "messages": [
+          {"from": "551100000001", "id": "wamid.EXEMPLO1", "timestamp": "1700000000", "type": "text", "text": {"body": "Oi, vocês fazem orçamento no sábado?"}},
+          {"from": "551100000001", "id": "wamid.EXEMPLO2", "timestamp": "1700000060", "type": "text", "text": {"body": "PARAR"}}
+        ]
+      }
+    }]
+  }]
+}

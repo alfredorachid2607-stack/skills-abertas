@@ -1,0 +1,119 @@
+{
+  "name": "skills-abertas",
+  "owner": {
+    "name": "Escritório 2D contributors"
+  },
+  "metadata": {
+    "description": "Skills abertas (MIT) para Claude Code em português do Brasil: redes sociais, prospecção, WhatsApp, vídeo com IA e orquestração.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "tiktok-total",
+      "source": "./skills/tiktok-total",
+      "strict": false,
+      "description": "Opera uma conta do TikTok pelas APIs oficiais (Login Kit, Content Posting, Display) com prévia e confirmação; modo navegador opcional.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "tiktok",
+        "social",
+        "video",
+        "api"
+      ],
+      "category": "marketing",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "clientes-no-google",
+      "source": "./skills/clientes-no-google",
+      "strict": false,
+      "description": "Acha empresas locais pelo Google Places API (New), prioriza quem não tem site ou tem nota baixa e gera CSV e resumo, respeitando a LGPD.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "google-places",
+        "prospeccao",
+        "leads",
+        "lgpd"
+      ],
+      "category": "marketing",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "instagram-reels-publicador",
+      "source": "./skills/instagram-reels-publicador",
+      "strict": false,
+      "description": "Publica Reels, foto e carrossel pela Instagram Graph API (container, status, publish) com conferência de cota e legenda.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "instagram",
+        "reels",
+        "social",
+        "api"
+      ],
+      "category": "marketing",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "whatsapp-cloud-atendente",
+      "source": "./skills/whatsapp-cloud-atendente",
+      "strict": false,
+      "description": "Atende pelo WhatsApp Cloud API oficial: modelos só com opt-in, respostas na janela de 24 h, webhook com assinatura validada.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "whatsapp",
+        "atendimento",
+        "api",
+        "opt-in"
+      ],
+      "category": "productivity",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "orquestrador-automatico",
+      "source": "./skills/orquestrador-automatico",
+      "strict": false,
+      "description": "Para pedidos grandes, lista agentes, skills, comandos, plugins e MCPs instalados, monta um time por etapa e roda subagentes em paralelo.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "orquestracao",
+        "subagents",
+        "produtividade"
+      ],
+      "category": "productivity",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "video-ia-higgsfield",
+      "source": "./skills/video-ia-higgsfield",
+      "strict": false,
+      "description": "Gera vídeo e imagem com IA na Higgsfield via conector/MCP ou documentação oficial, com roteiro de anúncio (gancho, produto, prova, chamada).",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "higgsfield",
+        "video",
+        "ia",
+        "anuncios"
+      ],
+      "category": "marketing",
+      "skills": [
+        "./"
+      ]
+    }
+  ]
+}

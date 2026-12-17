@@ -1,0 +1,14 @@
+# Nunca versionar segredos nem dados de clientes
+.env
+.env.*
+*.token
+token.json
+oauth_state.json
+optin.csv
+mensagens.jsonl
+lugares.json
+clientes.csv
+tendencias_tiktok.txt
+__pycache__/
+*.pyc
+.DS_Store
