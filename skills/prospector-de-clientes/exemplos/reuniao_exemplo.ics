@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//skills-abertas//prospector-de-clientes//PT-BR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:0d010a99-f278-4cdb-845b-d6e6b80972ff@prospector-de-clientes
+DTSTAMP:20261217T180910Z
+DTSTART:20261222T130000Z
+DTEND:20261222T131500Z
+SUMMARY:site novo | Imobiliária Exemplo Jardim (fictícia)
+DESCRIPTION:Conversa de 15 minutos sobre site novo.\nLink da chamada: http
+ s://agenda.example/ana-15min
+LOCATION:https://agenda.example/ana-15min
+URL:https://agenda.example/ana-15min
+STATUS:TENTATIVE
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lembrete da conversa
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,116 @@
+{
+  "_aviso": "Dados ilustrativos: empresas, pessoas, links e números deste arquivo são fictícios.",
+  "oferta": {
+    "o_que_vendo": "Sites imersivos para imobiliárias (busca de imóveis que funciona no celular, ficha com WhatsApp, páginas por bairro)",
+    "cidade_ou_regiao": "Campinas, SP",
+    "cliente_ideal": "Imobiliárias independentes com 3 a 30 corretores, carteira própria de venda e locação, que postam no Instagram",
+    "prova_real": "[link de um trabalho real seu]",
+    "link_agenda": "https://agenda.example/ana-15min",
+    "horarios": ["terça às 10h", "quinta às 15h"],
+    "assinatura": "Ana, Estúdio Exemplo de Sites"
+  },
+  "prospects": [
+    {
+      "nome": "Imobiliária Exemplo Jardim (fictícia)",
+      "cidade": "Campinas, SP",
+      "fonte": "https://maps.google.com/?cid=1",
+      "site": "https://imobiliaria-exemplo-jardim.example",
+      "instagram": "https://www.instagram.com/imobiliaria_exemplo_jardim_demo/",
+      "email": "contato@imobiliaria-exemplo-jardim.example",
+      "canal": "email",
+      "whatsapp_comercial_publicado": true,
+      "opt_in": false,
+      "perfil_ok": true,
+      "sinais": {
+        "site": "desatualizado",
+        "celular": "ruim",
+        "velocidade_mobile": 31,
+        "ultimo_post_dias": 4,
+        "nota": 4.7,
+        "avaliacoes": 85
+      },
+      "nao_verificado": [],
+      "gancho": "No celular, a busca abre na versão de computador: o filtro de bairro fica cortado e a ficha do imóvel não mostra o botão do WhatsApp.",
+      "evidencia": "prints/exemplo-jardim-celular.png (iPhone 13, 15/12/2026) e PageSpeed celular 31 em 15/12/2026",
+      "mensagens": {
+        "whatsapp": "Oi, tudo bem? Aqui é a Ana, do Estúdio Exemplo. Faço sites para imobiliárias em Campinas.\nAbri o site de vocês no celular e a busca de imóveis abre na versão de computador: o filtro de bairro fica cortado e a ficha do imóvel não mostra o botão do WhatsApp.\nTirei 3 prints com o que eu mudaria. Posso te mandar?\nSe fizer sentido, a gente conversa 15 minutos por vídeo: tenho terça às 10h ou quinta às 15h.\nSe não for prioridade agora, me avisa que não volto a escrever.",
+        "email_assunto": "Busca de imóveis do site de vocês no celular",
+        "email": "Olá, equipe da Imobiliária Exemplo Jardim.\n\nSou a Ana, do Estúdio Exemplo, e faço sites para imobiliárias em Campinas.\n\nAbri o site de vocês no celular em 15/12: a busca abre na versão de computador, o filtro de bairro fica cortado e a ficha do imóvel não mostra o botão do WhatsApp. No PageSpeed, a versão de celular tirou 31 de 100 nesse dia.\n\nSeparei 3 prints com o que eu mudaria primeiro. Se quiserem ver, respondo com eles.\n\nSe fizer sentido conversar, são 15 minutos por vídeo. Dá para escolher um horário aqui: https://agenda.example/ana-15min\n\nAna\nEstúdio Exemplo de Sites\n\nSe não quiserem receber mais e-mails meus, é só responder \"não\" que eu tiro seu contato da lista e não volto a escrever.",
+        "instagram": "Oi! Vi o post do sobrado no Jardim desta semana e fui procurar o imóvel no site pelo celular: a busca abriu cortada e não achei. Faço sites para imobiliárias aqui em Campinas e separei 3 prints com o que eu mudaria. Quer que eu mande? Se não fizer sentido, me avisa que não volto a escrever."
+      },
+      "followups": [
+        "Oi, passando de novo sobre a busca do site no celular. Os 3 prints estão prontos, posso mandar por aqui? Se não for o momento, me avisa que não volto a escrever.",
+        "Oi! Um exemplo concreto: neste site que fiz ([link de um trabalho real seu]) a ficha do imóvel deixa o botão do WhatsApp fixo no rodapé do celular. Dá para fazer o mesmo no de vocês. Topa 15 minutos na quinta às 15h? Se não fizer sentido, me avisa que não volto a escrever.",
+        "Oi, vou parar de escrever por aqui para não lotar a caixa de vocês. Se um dia quiserem rever o site, os prints continuam guardados e meu contato é este. Boas vendas."
+      ],
+      "status": "rascunho",
+      "proxima_acao": "Ana envia o e-mail; follow-up 1 em 3 dias úteis se não houver resposta",
+      "data_coleta": "2026-12-15"
+    },
+    {
+      "nome": "Casa e Chave Demo (fictícia)",
+      "cidade": "Campinas, SP",
+      "fonte": "https://www.instagram.com/casa_e_chave_demo/",
+      "site": "",
+      "instagram": "https://www.instagram.com/casa_e_chave_demo/",
+      "email": "",
+      "canal": "instagram",
+      "whatsapp_comercial_publicado": true,
+      "opt_in": false,
+      "perfil_ok": true,
+      "sinais": {
+        "site": "so_rede_social",
+        "celular": null,
+        "velocidade_mobile": null,
+        "ultimo_post_dias": 2,
+        "nota": 4.9,
+        "avaliacoes": 12
+      },
+      "nao_verificado": ["nota"],
+      "gancho": "Posta imóveis toda semana, mas o link da bio leva só a uma lista de contatos: quem pesquisa o imóvel no Google não chega até eles.",
+      "evidencia": "perfil comercial público visto em 16/12/2026; nota do Google lida no perfil e não conferida de novo",
+      "mensagens": {
+        "whatsapp": "",
+        "email_assunto": "",
+        "email": "",
+        "instagram": "Oi! Vi o post do apartamento de 2 quartos no Cambuí de anteontem. O link da bio leva para uma lista de contatos, então quem pesquisa esse imóvel no Google não chega até vocês. Faço sites para imobiliárias em Campinas, com cada imóvel numa página própria. Posso mostrar como ficaria em 15 minutos? Se não fizer sentido, me avisa que não volto a escrever."
+      },
+      "followups": [
+        "Oi, voltando rapidinho aqui: montei um rascunho de como o apartamento do Cambuí ficaria numa página própria. Quer ver? Se não for o momento, me avisa que não volto a escrever.",
+        "Oi! Tenho quinta às 15h livre para te mostrar o rascunho em 15 minutos, ou escolha outro horário aqui: https://agenda.example/ana-15min. Se não fizer sentido, me avisa que não volto a escrever.",
+        "Oi, vou parar de escrever por aqui. Se um dia quiserem um site com os imóveis de vocês, meu contato é este. Boas vendas."
+      ],
+      "status": "rascunho",
+      "proxima_acao": "Ana manda a DM pelo perfil comercial dela, à mão",
+      "data_coleta": "2026-12-16"
+    },
+    {
+      "nome": "Lar Nobre Demo (fictícia)",
+      "cidade": "Campinas, SP",
+      "fonte": "https://maps.google.com/?cid=3",
+      "site": "https://lar-nobre-demo.example",
+      "instagram": "",
+      "email": "",
+      "canal": "email",
+      "whatsapp_comercial_publicado": false,
+      "opt_in": false,
+      "perfil_ok": true,
+      "sinais": {
+        "site": "bom",
+        "celular": "bom",
+        "velocidade_mobile": 92,
+        "ultimo_post_dias": null,
+        "nota": 4.8,
+        "avaliacoes": 140
+      },
+      "nao_verificado": [],
+      "gancho": "",
+      "evidencia": "",
+      "mensagens": {"whatsapp": "", "email_assunto": "", "email": "", "instagram": ""},
+      "followups": ["", "", ""],
+      "status": "novo",
+      "proxima_acao": "Não priorizar: o site já funciona bem no celular",
+      "data_coleta": "2026-12-16"
+    }
+  ]
+}

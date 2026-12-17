@@ -10,6 +10,7 @@ qualquer ação pública e com segredos sempre fora do chat.
 |---|---|
 | [`tiktok-total`](skills/tiktok-total/SKILL.md) | Opera uma conta do TikTok: publica vídeo e fotos (direto ou rascunho), lê perfil e métricas, OAuth do Login Kit; modo navegador opcional, com login manual. |
 | [`clientes-no-google`](skills/clientes-no-google/SKILL.md) | Acha empresas locais pelo Google Places API (New), prioriza quem não tem site ou tem nota baixa, gera CSV e resumo com abordagem — respeitando a LGPD. |
+| [`prospector-de-clientes`](skills/prospector-de-clientes/SKILL.md) | Prospecção um a um que só rascunha: acha empresas em fontes públicas, qualifica com fatos conferidos, escreve mensagem (WhatsApp, e-mail, DM) e 3 follow-ups, propõe reunião com rascunho `.ics` e gera pipeline CSV/Markdown. Não envia nada. |
 | [`instagram-reels-publicador`](skills/instagram-reels-publicador/SKILL.md) | Publica Reels, foto e carrossel pela Instagram Graph API (container → status → publish), conferindo cota e legenda. |
 | [`whatsapp-cloud-atendente`](skills/whatsapp-cloud-atendente/SKILL.md) | Atende pela WhatsApp Cloud API: modelos só com opt-in, respostas na janela de 24 h, webhook com assinatura validada e opt-out automático. |
 | [`orquestrador-automatico`](skills/orquestrador-automatico/SKILL.md) | Para pedidos grandes, lista agentes, skills, comandos, plugins e MCPs instalados, monta um time por etapa e roda subagentes em paralelo. |
@@ -55,6 +56,7 @@ Variáveis de ambiente usadas:
 
 - `tiktok-total`: `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_ACCESS_TOKEN` (opcional)
 - `clientes-no-google`: `GOOGLE_PLACES_API_KEY`
+- `prospector-de-clientes`: nenhuma (o script é offline; para buscar no Google, use `clientes-no-google`)
 - `instagram-reels-publicador`: `IG_ACCESS_TOKEN`, `IG_USER_ID`, `IG_GRAPH_HOST`, `IG_GRAPH_VERSION`
 - `whatsapp-cloud-atendente`: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WABA_ID`,
   `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_GRAPH_VERSION`
@@ -98,7 +100,9 @@ não tiver certeza, escreva "conferir na documentação".
 
 **skills-abertas** is an MIT-licensed collection of Claude Code skills written in Brazilian
 Portuguese: TikTok posting and analytics via official APIs (`tiktok-total`), local lead discovery with
-Google Places API New (`clientes-no-google`), Instagram Reels/carousel publishing via the Graph API
+Google Places API New (`clientes-no-google`), draft-only one-to-one B2B prospecting
+(public sources, fact-based scoring, WhatsApp/e-mail/DM drafts, 3-step follow-up, `.ics` meeting draft, CSV
+pipeline; LGPD-compliant, never sends anything) (`prospector-de-clientes`), Instagram Reels/carousel publishing via the Graph API
 (`instagram-reels-publicador`), WhatsApp Cloud API customer service with mandatory opt-in
 (`whatsapp-cloud-atendente`), automatic multi-agent orchestration (`orquestrador-automatico`) and
 Higgsfield AI video with an ad-script framework (`video-ia-higgsfield`).

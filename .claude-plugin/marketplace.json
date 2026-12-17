@@ -45,6 +45,24 @@
       ]
     },
     {
+      "name": "prospector-de-clientes",
+      "source": "./skills/prospector-de-clientes",
+      "strict": false,
+      "description": "Prospecção um a um que só rascunha: acha empresas em fontes públicas, pontua com fatos conferidos, escreve mensagem e follow-up, propõe reunião (.ics) e gera pipeline CSV, respeitando a LGPD.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "prospeccao",
+        "vendas",
+        "outbound",
+        "lgpd"
+      ],
+      "category": "marketing",
+      "skills": [
+        "./"
+      ]
+    },
+    {
       "name": "instagram-reels-publicador",
       "source": "./skills/instagram-reels-publicador",
       "strict": false,
