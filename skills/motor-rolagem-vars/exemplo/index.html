@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>motor-rolagem-vars · exemplo</title>
+<style>
+  :root {
+    --fundo: #E6EAE7; --tinta: #14212A; --tinta-2: #4A5A63; --acento: #C8692C; --escuro: #14212A; --claro: #F4F6F4;
+    --ease: cubic-bezier(.2,.7,.2,1);
+    --lado: max(20px, calc((100vw - 1180px) / 2 + 24px));
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--fundo); color: var(--tinta); line-height: 1.6; overflow-x: clip; }
+  h1, h2 { font-weight: 300; letter-spacing: -.02em; line-height: 1.02; margin: 0 0 .4em; }
+  .sobre { font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--acento); display: flex; align-items: center; gap: 12px; margin: 0 0 18px; }
+  .sobre::before { content: ""; width: 38px; height: 1px; background: currentColor; }
+
+  /* barra de progresso da página */
+  .barra { position: fixed; inset: 0 0 auto; height: 3px; background: var(--acento); transform-origin: 0 50%; transform: scaleX(var(--pg, 0)); z-index: 10; }
+
+  .topo { position: fixed; top: 12px; right: 12px; z-index: 11; }
+  .botao { font: inherit; font-size: 14px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--tinta); background: var(--claro); color: var(--tinta); cursor: pointer; }
+  .botao[aria-pressed="true"] { background: var(--tinta); color: var(--claro); }
+  .botao:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+
+  .intro { min-height: 100vh; min-height: 100dvh; display: grid; align-content: center; padding: 80px var(--lado); }
+  .intro h1 { font-size: clamp(44px, 8vw, 112px); max-width: 12ch; }
+  .intro p { max-width: 52ch; color: var(--tinta-2); font-size: 18px; }
+
+  /* ===== CENA PRESA: estado final é o padrão (--a, --b, --c, --t = 1) ===== */
+  .presa { --a: 1; --b: 1; --c: 1; --t: 1; position: relative; height: 340vh; }
+  .palco { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; display: grid; place-items: center; }
+  .palco__obj { position: relative; width: min(70vw, 420px); aspect-ratio: 1; translate: calc(var(--t) * -16vw) 0; scale: calc(1 - var(--t) * .1); }
+  .peca { position: absolute; inset: 0; margin: auto; }
+  .peca--a { width: 62%; height: 62%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #F2A66B, var(--acento) 60%, #8E4416); top: -30%; translate: calc((1 - var(--a)) * -70vw) 0; rotate: calc((1 - var(--a)) * -120deg); opacity: min(1, calc(var(--a) * 5)); }
+  .peca--b { width: 26%; height: 70%; border-radius: 14px; background: linear-gradient(90deg, #22333D, #3B505C); top: 18%; translate: calc((1 - var(--b)) * 70vw) 0; rotate: calc((1 - var(--b)) * 50deg); opacity: min(1, calc(var(--b) * 5)); }
+  .peca--c { width: 86%; height: 12%; border-radius: 999px; background: #14212A; top: 82%; translate: 0 calc((1 - var(--c)) * 60vh); opacity: min(1, calc(var(--c) * 5)); }
+  .palco__texto { position: absolute; right: var(--lado); width: min(36ch, 40vw); opacity: var(--t); translate: calc((1 - var(--t)) * 60px) 0; }
+  .palco__texto h2 { font-size: clamp(30px, 4vw, 54px); }
+  .palco__gp { position: absolute; left: var(--lado); right: var(--lado); bottom: 28px; height: 2px; background: rgba(20,33,42,.15); }
+  .palco__gp::after { content: ""; position: absolute; inset: 0; background: var(--tinta); transform-origin: 0 50%; transform: scaleX(var(--p, 1)); }
+
+  /* ===== TÍTULO GIGANTE EM PARÁBOLA ===== */
+  .faixa { padding: 12vh 0; overflow: hidden; }
+  .gigante { font-size: clamp(80px, 18vw, 260px); font-weight: 200; white-space: nowrap; margin: 0; translate: var(--tx, 0) 0; color: var(--tinta); }
+
+  /* ===== PAINEL QUE SE ABRE ===== */
+  .monta { --q: 1; background: var(--escuro); color: var(--claro); padding: 16vh var(--lado);
+    clip-path: inset(calc((1 - var(--q)) * 8%) calc((1 - var(--q)) * 5%) 0 round calc((1 - var(--q)) * 64px) calc((1 - var(--q)) * 64px) 0 0); }
+  .monta.montada { clip-path: none; }
+  .monta > * { translate: 0 calc((1 - var(--q)) * 80px); }
+  .monta h2 { font-size: clamp(32px, 5vw, 64px); max-width: 16ch; }
+  .monta p { max-width: 56ch; color: rgba(244,246,244,.75); }
+
+  /* ===== TEMPO PRÓPRIO (WAAPI) ===== */
+  .queda { position: relative; height: 260vh; background: var(--escuro); color: var(--claro); }
+  .queda .palco { align-content: center; gap: 28px; padding: 0 var(--lado); }
+  .queda h2 { font-size: clamp(28px, 4vw, 48px); text-align: center; margin: 0; }
+  .cartoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; width: min(100%, 900px); }
+  .cartao { aspect-ratio: 3 / 4; border-radius: 18px; background: linear-gradient(160deg, #F4F6F4, #C9D1CD); color: var(--tinta); padding: 16px; display: flex; align-items: flex-end; font-size: 15px; box-shadow: 0 24px 30px -18px rgba(0,0,0,.6); }
+  .cartao b { font-size: 34px; font-weight: 300; display: block; line-height: 1; }
+
+  .fim { padding: 18vh var(--lado); }
+  .fim h2 { font-size: clamp(32px, 5vw, 60px); }
+
+  @media (max-width: 760px) {
+    .presa { height: 300vh; }
+    .palco__obj { width: 64vw; translate: 0 calc(var(--t) * -14vh); scale: calc(1 - var(--t) * .25); }
+    .palco__texto { right: auto; left: var(--lado); width: auto; max-width: calc(100vw - 2 * var(--lado)); bottom: 70px; translate: 0 calc((1 - var(--t)) * 40px); }
+    .cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* ===== MODO CALMO: sem cena presa, tudo no estado final ===== */
+  .calmo .presa, .calmo .queda { height: auto; }
+  .calmo .palco { position: relative; height: auto; min-height: 0; padding: 12vh var(--lado); }
+  .calmo .palco__texto { position: static; width: auto; margin-top: 32px; }
+  .calmo .palco__obj { translate: none; scale: 1; }
+  .calmo .palco__gp { display: none; }
+  .calmo .monta { clip-path: none; }
+  .calmo .barra { display: none; }
+  @media (max-width: 760px) { .calmo .palco { display: block; } .calmo .palco__obj { margin: 0 auto; } }
+</style>
+</head>
+<body>
+<div class="barra" aria-hidden="true"></div>
+<div class="topo"><button class="botao" id="calmoBtn" aria-pressed="false">Reduzir movimento</button></div>
+
+<header class="intro">
+  <p class="sobre">Exemplo do motor</p>
+  <h1>Um laço, muitas cenas.</h1>
+  <p>Role a página. Cada seção abaixo recebe um progresso de 0 a 1 em variáveis CSS e o CSS decide o que fazer com ele. Não há biblioteca.</p>
+</header>
+
+<section class="presa" id="cena1" aria-label="Cena presa: três peças formam um objeto">
+  <div class="palco">
+    <div class="palco__obj" aria-hidden="true">
+      <div class="peca peca--a"></div>
+      <div class="peca peca--b"></div>
+      <div class="peca peca--c"></div>
+    </div>
+    <div class="palco__texto">
+      <p class="sobre">Janelas sobrepostas</p>
+      <h2>Cada peça chega na sua hora.</h2>
+      <p>A primeira começa em 2% da seção, a segunda em 14%, a terceira em 26%. Ninguém espera ninguém.</p>
+    </div>
+    <div class="palco__gp" aria-hidden="true"></div>
+  </div>
+</section>
+
+<div class="faixa"><p class="gigante" id="gigante" aria-hidden="true">movimento com tempo</p></div>
+
+<section class="monta" id="painel">
+  <p class="sobre">Painel que se abre</p>
+  <h2>Nasce cartão, termina tela cheia.</h2>
+  <p>O <code>clip-path</code> arredondado segue a rolagem pela variável <code>--q</code>. Quando chega a 1, a classe <code>montada</code> remove o recorte para não pagar pintura à toa.</p>
+</section>
+
+<section class="queda" id="cena2" aria-label="Cartões que caem com tempo próprio">
+  <div class="palco">
+    <h2>A rolagem decide quando. A animação decide como.</h2>
+    <div class="cartoes">
+      <div class="cartao"><span><b>01</b>cai com quique</span></div>
+      <div class="cartao"><span><b>02</b>em 1,1 s</span></div>
+      <div class="cartao"><span><b>03</b>mesmo com a roda</span></div>
+      <div class="cartao"><span><b>04</b>dando saltos</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="fim">
+  <p class="sobre">Fim</p>
+  <h2>Ative “Reduzir movimento” e role de novo.</h2>
+  <p>As cenas viram uma página comum, com tudo no lugar.</p>
+</section>
+
+<script>
+/* ======================= MOTOR (copie este bloco) ======================= */
+const motor = (() => {
+  const limitar = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const fase = (p, a, b) => limitar((p - a) / (b - a));
+  const suave = (x) => x * x * (3 - 2 * x);
+  const cenas = [];
+  let vh = innerHeight, pedido = false, ligado = true;
+
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const c = cenas.find((c) => c.el === e.target); if (c) c.visivel = e.isIntersecting;
+  }), { rootMargin: "25% 0px" });
+
+  function medir() {
+    vh = innerHeight; const y = scrollY;
+    for (const c of cenas) { const r = c.el.getBoundingClientRect(); c.topo = r.top + y; c.alt = r.height; c.ultimo = -1; }
+  }
+  function quadro() {
+    pedido = false; if (!ligado) return;
+    const y = scrollY;
+    for (const c of cenas) {
+      if (!c.visivel && !c.sempre) continue;
+      const p = c.tipo === "presa" ? limitar((y - c.topo) / Math.max(1, c.alt - vh))
+              : c.tipo === "pagina" ? limitar(y / Math.max(1, document.documentElement.scrollHeight - vh))
+              : limitar((y + vh - c.topo) / (vh + c.alt));
+      if (Math.abs(p - c.ultimo) < 1e-4) continue;
+      c.ultimo = p; c.fn(p, c.el);
+    }
+  }
+  function pedir() { if (!pedido) { pedido = true; requestAnimationFrame(quadro); } }
+  function cena(el, fn, { tipo = "presa", sempre = false, vars = [] } = {}) {
+    cenas.push({ el, fn, tipo, sempre, vars, visivel: true, topo: 0, alt: 0, ultimo: -1 });
+    io.observe(el);
+  }
+  function ligar(sim) {
+    ligado = sim;
+    if (!sim) for (const c of cenas) { c.vars.forEach((v) => c.el.style.removeProperty(v)); c.ultimo = -1; c.desligar?.(); }
+    medir(); pedir();
+  }
+  addEventListener("scroll", pedir, { passive: true });
+  addEventListener("resize", () => { medir(); pedir(); });
+  new ResizeObserver(() => { medir(); pedir(); }).observe(document.documentElement);
+  return { cena, medir, pedir, ligar, limitar, fase, suave, cenas };
+})();
+/* ===================== FIM DO MOTOR ===================== */
+
+const { fase, suave } = motor;
+const raiz = document.documentElement;
+const set = (el, nome, v) => el.style.setProperty(nome, typeof v === "number" ? v.toFixed(4) : v);
+
+/* cena 1: peças com janelas sobrepostas + texto final */
+const cena1 = document.getElementById("cena1");
+motor.cena(cena1, (p, el) => {
+  set(el, "--p", p);
+  set(el, "--a", suave(fase(p, .02, .18)));
+  set(el, "--b", suave(fase(p, .14, .30)));
+  set(el, "--c", suave(fase(p, .26, .42)));
+  set(el, "--t", suave(fase(p, .62, .82)));
+}, { vars: ["--p", "--a", "--b", "--c", "--t"] });
+
+/* título gigante em parábola */
+motor.cena(document.getElementById("gigante"), (p, el) => {
+  set(el, "--tx", `${(-Math.pow(p - .45, 2) * 80).toFixed(2)}vw`);
+}, { tipo: "atravessa", vars: ["--tx"] });
+
+/* painel que se abre: q vai a 1 quando o topo do painel chega a 45% da tela */
+const painel = document.getElementById("painel");
+motor.cena(painel, (p, el) => {
+  const r = el.getBoundingClientRect();                       // 1 leitura, só desta cena e só se visível
+  const q = suave(motor.limitar((innerHeight - r.top) / (innerHeight * .55)));
+  set(el, "--q", q); el.classList.toggle("montada", q > .995);
+}, { tipo: "atravessa", vars: ["--q"] });
+
+/* barra de progresso da página */
+motor.cena(document.body, (p) => set(raiz, "--pg", p), { tipo: "pagina", sempre: true });
+
+/* cena 2: tempo próprio (WAAPI) */
+const quique = (x) => { const n = 7.5625, d = 2.75;
+  if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + .75;
+  if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + .9375; return n * (x -= 2.625 / d) * x + .984375; };
+const QUEDA = Array.from({ length: 41 }, (_, i) => { const k = i / 40, y = (1 - quique(k)) * -70;
+  return { transform: `translateY(${y.toFixed(2)}vh) rotate(${((1 - k) * -8).toFixed(2)}deg)`, opacity: Math.min(1, k * 6) }; });
+const SUBIDA = [{ transform: "translateY(0) rotate(0)", opacity: 1 }, { transform: "translateY(-70vh) rotate(-8deg)", opacity: 0 }];
+const cartoes = [...document.querySelectorAll(".cartao")];
+const cena2 = document.getElementById("cena2");
+motor.cena(cena2, (p) => {
+  cartoes.forEach((el, i) => {
+    const dentro = p >= .08 + i * .14;
+    if (dentro === el._dentro) return;
+    el._dentro = dentro; el._anim?.cancel();
+    el._anim = el.animate(dentro ? QUEDA : SUBIDA, { duration: dentro ? 1100 : 600, easing: dentro ? "linear" : "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
+  });
+});
+motor.cenas.find((c) => c.el === cena2).desligar = () => cartoes.forEach((el) => { el._anim?.cancel(); el._dentro = undefined; });
+
+/* movimento reduzido: sistema + botão */
+const mq = matchMedia("(prefers-reduced-motion: reduce)");
+const btn = document.getElementById("calmoBtn");
+const guarda = { ler: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  gravar: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+function aplicarCalmo() {
+  const salvo = guarda.ler("calmo");
+  const calmo = salvo === null ? mq.matches : salvo === "1";
+  raiz.classList.toggle("calmo", calmo);
+  btn.setAttribute("aria-pressed", String(calmo));
+  motor.ligar(!calmo);
+}
+btn.addEventListener("click", () => { guarda.gravar("calmo", raiz.classList.contains("calmo") ? "0" : "1"); aplicarCalmo(); });
+mq.addEventListener("change", () => { guarda.gravar("calmo", null); aplicarCalmo(); });
+aplicarCalmo();
+</script>
+</body>
+</html>

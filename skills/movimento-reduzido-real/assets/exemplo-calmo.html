@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exemplo · movimento reduzido completo</title>
+<!-- 1. Decisão única, ANTES do CSS pintar: sistema, escolha salva e URL -->
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), salvo = null;
+  try { salvo = localStorage.getItem('movimento'); } catch (e) {}
+  var sistema = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var calmo = q.has('calmo') ? true : q.has('movimento') ? false : salvo ? salvo === 'reduzido' : sistema;
+  document.documentElement.classList.toggle('calmo', calmo);
+})();
+</script>
+<style>
+:root{ --escuro:#1F1611; --papel:#FAF6F0; --texto:#2B201A; --metal:#B48C58; --sobre-escuro:#F4EDE3; --ease:cubic-bezier(.2,.7,.2,1); }
+*{ box-sizing:border-box }
+html{ scroll-behavior:smooth }
+body{ margin:0; font:300 18px/1.6 system-ui,sans-serif; background:var(--papel); color:var(--texto) }
+section{ padding:64px 24px; max-width:900px; margin:auto }
+button{ min-height:44px; min-width:44px; font:inherit; border-radius:999px; border:1px solid var(--texto); background:var(--papel); color:var(--texto); padding:0 18px; cursor:pointer }
+/* abertura */
+.abertura{ position:fixed; inset:0; z-index:20; display:grid; place-items:center; background:var(--escuro); color:var(--sobre-escuro); transition:opacity .6s var(--ease) }
+.abertura.fora{ opacity:0; visibility:hidden }
+.abertura__marca{ font-size:48px; animation:respira 2s ease-in-out infinite }
+@keyframes respira{ 50%{ transform:scale(1.08) } }
+/* entradas */
+[data-rv]{ opacity:0; transform:translateY(48px); filter:blur(8px); transition:opacity .8s var(--ease), transform .8s var(--ease), filter .8s var(--ease) }
+[data-rv].dentro{ opacity:1; transform:none; filter:none }
+/* cena presa */
+.cena{ height:300vh; position:relative }
+.cena__palco{ position:sticky; top:0; height:100dvh; display:grid; place-items:center; overflow:hidden }
+.peca{ width:120px; height:120px; border-radius:24px; background:var(--metal); position:absolute;
+  translate: calc((1 - var(--p, 0)) * var(--dx)) 0; rotate: calc((1 - var(--p, 0)) * 90deg) }
+.peca:nth-child(1){ --dx:-40vw } .peca:nth-child(2){ --dx:40vw; margin-top:140px }
+.cena__lista{ display:none }
+/* faixa que corre */
+.faixa{ white-space:nowrap; overflow:hidden }
+.faixa span{ display:inline-block; animation:corre 18s linear infinite }
+@keyframes corre{ to{ transform:translateX(-50%) } }
+canvas{ width:100%; height:160px; display:block }
+
+/* ===== 2. VERSÃO PARADA COMPLETA ===== */
+html.calmo{ scroll-behavior:auto }
+html.calmo *, html.calmo *::before, html.calmo *::after{
+  animation-duration:.01ms !important; animation-iteration-count:1 !important;
+  transition-duration:.01ms !important; transition-delay:0s !important; scroll-behavior:auto !important }
+html.calmo .abertura{ display:none }
+html.calmo [data-rv]{ opacity:1; transform:none; filter:none }
+html.calmo .cena{ height:auto }
+html.calmo .cena__palco{ display:none }
+html.calmo .cena__lista{ display:grid; gap:16px }
+html.calmo .faixa span{ animation:none }
+html.calmo .so-movimento{ display:none }
+/* rede de segurança se o JS não rodar */
+@media (prefers-reduced-motion: reduce){
+  html:not(.movimento-forcado) *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important }
+}
+</style>
+</head>
+<body>
+<div class="abertura" id="abertura">
+  <p class="abertura__marca" aria-hidden="true">Marca</p>
+</div>
+<!-- botão de pular FORA da camada aria-hidden e fora do container decorativo -->
+<button class="pular so-movimento" id="pular" style="position:fixed;right:16px;top:16px;z-index:21">Pular abertura</button>
+
+<section>
+  <h1 data-rv>Exemplo de versão parada completa</h1>
+  <p data-rv>Com movimento reduzido no sistema, ou com o botão abaixo, tudo fica parado: sem abertura, sem entradas, sem cena presa, sem faixa correndo, sem partículas.</p>
+  <button id="alternarMovimento" aria-pressed="false">Reduzir movimento</button>
+</section>
+
+<div class="faixa" aria-hidden="true"><span>Perfumaria · Imobiliária · Restaurante · Perfumaria · Imobiliária · Restaurante · </span></div>
+
+<section class="cena" aria-label="Como funciona">
+  <div class="cena__palco"><div class="peca"></div><div class="peca"></div></div>
+  <ol class="cena__lista"><li>Primeira etapa, explicada em texto.</li><li>Segunda etapa, explicada em texto.</li></ol>
+</section>
+
+<section><canvas id="po" aria-hidden="true"></canvas><p data-rv>Seção depois da cena.</p></section>
+
+<script>
+// 3. API única de movimento: todo efeito pergunta aqui
+const html = document.documentElement;
+const calmo = () => html.classList.contains('calmo');
+const botao = document.getElementById('alternarMovimento');
+function definirMovimento(reduzido, salvar) {
+  html.classList.toggle('calmo', reduzido);
+  html.classList.toggle('movimento-forcado', !reduzido);
+  botao.setAttribute('aria-pressed', String(reduzido));
+  botao.textContent = reduzido ? 'Ativar movimento' : 'Reduzir movimento';
+  if (salvar) try { localStorage.setItem('movimento', reduzido ? 'reduzido' : 'normal'); } catch (e) {}
+  dispatchEvent(new CustomEvent('movimento', { detail: { reduzido } }));
+}
+botao.addEventListener('click', () => definirMovimento(!calmo(), true));
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
+  let salvo = null; try { salvo = localStorage.getItem('movimento'); } catch (er) {}
+  if (!salvo) definirMovimento(e.matches, false);   // escolha explícita da pessoa vence o sistema
+});
+definirMovimento(calmo(), false);
+
+// abertura: curta, pulável, nunca em modo calmo
+const abertura = document.getElementById('abertura');
+function fecharAbertura() { abertura.classList.add('fora'); document.getElementById('pular').hidden = true; }
+document.getElementById('pular').onclick = fecharAbertura;
+addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharAbertura(); });
+if (calmo()) fecharAbertura(); else setTimeout(fecharAbertura, 2600);
+addEventListener('movimento', (e) => { if (e.detail.reduzido) fecharAbertura(); });
+
+// entradas
+const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('dentro'); io.unobserve(en.target); } }));
+document.querySelectorAll('[data-rv]').forEach((el) => calmo() ? el.classList.add('dentro') : io.observe(el));
+
+// cena presa: o laço só existe fora do modo calmo
+const cena = document.querySelector('.cena'), palco = document.querySelector('.cena__palco');
+let pedido = 0;
+function quadro() {
+  pedido = 0;
+  if (calmo()) return;
+  const r = cena.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+  palco.style.setProperty('--p', p.toFixed(3));
+}
+addEventListener('scroll', () => { if (!pedido && !calmo()) pedido = requestAnimationFrame(quadro); }, { passive: true });
+
+// partículas: em modo calmo desenha UM quadro estático e não agenda outro
+const cv = document.getElementById('po'), ctx = cv.getContext('2d');
+const dpr = Math.min(devicePixelRatio || 1, 2);
+cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
+const pts = Array.from({ length: 40 }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, v: .3 + Math.random() }));
+let laco = 0;
+function desenhar() {
+  const cor = getComputedStyle(html).getPropertyValue('--metal').trim();
+  ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = cor;
+  for (const p of pts) { ctx.beginPath(); ctx.arc(p.x, p.y, 2 * dpr, 0, 7); ctx.fill(); }
+}
+function animar() { for (const p of pts) p.y = (p.y - p.v + cv.height) % cv.height; desenhar(); laco = requestAnimationFrame(animar); }
+function ligarParticulas() { cancelAnimationFrame(laco); if (calmo()) desenhar(); else animar(); }
+ligarParticulas();
+addEventListener('movimento', ligarParticulas);
+</script>
+</body>
+</html>

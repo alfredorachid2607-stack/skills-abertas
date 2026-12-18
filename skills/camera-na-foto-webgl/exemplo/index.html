@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>camera-na-foto-webgl · exemplo</title>
+<style>
+  :root { --noite: #0F1820; --papel: #EEF1F2; --tinta-2: #A9B7BF; --acento: #E7B46A; --lado: max(20px, calc((100vw - 1180px) / 2 + 24px));
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--noite); color: var(--papel); line-height: 1.6; }
+  h1, h2 { font-weight: 300; letter-spacing: -.02em; line-height: 1.04; margin: 0 0 .4em; }
+  .sobre { font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--acento); margin: 0 0 14px; }
+  .intro, .fim { padding: 16vh var(--lado); }
+  .intro h1 { font-size: clamp(40px, 7vw, 96px); max-width: 14ch; }
+  .intro p, .fim p { max-width: 54ch; color: var(--tinta-2); }
+
+  /* cena presa: 70% andando, 30% parada com o nome do lugar */
+  .passeio { position: relative; height: 320vh; }
+  .palco { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+  .palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .rotulo { position: absolute; left: var(--lado); bottom: 12vh; max-width: min(40ch, calc(100vw - 2 * var(--lado))); opacity: var(--t, 1); translate: 0 calc((1 - var(--t, 1)) * 30px); text-shadow: 0 2px 20px rgba(0,0,0,.5); }
+  .rotulo h2 { font-size: clamp(32px, 5vw, 64px); }
+  .aviso { position: absolute; right: 16px; bottom: 14px; margin: 0; font-size: 12px; color: rgba(238,241,242,.8); text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+  .carregando { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--tinta-2); transition: opacity .5s; }
+  .pronto .carregando { opacity: 0; pointer-events: none; }
+  .modo { position: absolute; right: 16px; top: 16px; margin: 0; font-size: 12px; padding: 6px 10px; border-radius: 999px; background: rgba(15,24,32,.6); }
+
+  /* versão parada: sem cena presa, imagem fixa */
+  .calmo .passeio { height: auto; }
+  .calmo .palco { position: relative; height: 70vh; min-height: 420px; }
+</style>
+</head>
+<body>
+<header class="intro">
+  <p class="sobre">Exemplo · foto + mapa de profundidade</p>
+  <h1>A câmera anda dentro da foto.</h1>
+  <p>Role devagar. A imagem e o mapa de profundidade abaixo foram desenhados por código; num site real, são uma foto e o mapa gerado a partir dela (claro = perto).</p>
+</header>
+
+<section class="passeio" id="passeio" aria-label="Passeio pela paisagem">
+  <div class="palco">
+    <canvas id="tela" role="img" aria-label="Paisagem de lago ao entardecer, com montanhas ao fundo e pedras na margem (ilustração)"></canvas>
+    <div class="carregando" aria-hidden="true" id="carregando">Carregando o passeio · 0%</div>
+    <div class="rotulo"><p class="sobre">Mirante</p><h2>A margem norte do lago</h2></div>
+    <p class="modo" id="modo" aria-hidden="true"></p>
+    <p class="aviso">Imagem ilustrativa</p>
+  </div>
+</section>
+
+<section class="fim">
+  <p class="sobre">Fim</p>
+  <h2>Com movimento reduzido, a mesma foto aparece parada.</h2>
+  <p>Sem WebGL, um canvas 2D faz um zoom simples. Abra com <code>?2d</code> para ver a reserva e com <code>?parado</code> para ver a versão parada.</p>
+</section>
+
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches || q.has("parado");
+  document.documentElement.classList.toggle("calmo", calmo);
+  const limitar = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const fase = (p, a, b) => limitar((p - a) / (b - a));
+  const suave = (x) => x * x * (3 - 2 * x);
+  const sec = document.getElementById("passeio"), tela = document.getElementById("tela");
+  const carregando = document.getElementById("carregando");
+
+  /* ------------------------------------------------------------------
+     1) FOTO e MAPA desenhados com a MESMA geometria (num site real:
+        carregue foto.webp e foto-p.webp com Image + decode()).
+        Mapa: preto = longe, branco = perto. Desfocado de leve para não rasgar.
+     ------------------------------------------------------------------ */
+  const W = 1600, H = 1000;
+  function desenhar(ctx, prof) {
+    const g = (stops, y0, y1) => { const l = ctx.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, c]) => l.addColorStop(o, c)); return l; };
+    const cinza = (v) => `rgb(${Math.round(v * 255)},${Math.round(v * 255)},${Math.round(v * 255)})`;
+    const forma = (pts, cor) => { ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); ctx.fillStyle = cor; ctx.fill(); };
+    // céu
+    ctx.fillStyle = prof ? cinza(0) : g([[0, "#1D3142"], [.6, "#6C7C86"], [.85, "#D9A066"], [1, "#EDBE80"]], 0, 600); ctx.fillRect(0, 0, W, 600);
+    if (!prof) { const s = ctx.createRadialGradient(1050, 540, 0, 1050, 540, 380); s.addColorStop(0, "rgba(255,226,176,.95)"); s.addColorStop(.3, "rgba(244,182,110,.4)"); s.addColorStop(1, "rgba(244,182,110,0)"); ctx.fillStyle = s; ctx.fillRect(0, 0, W, 640); }
+    // montanhas longe e perto
+    forma([0, 500, 200, 380, 360, 450, 560, 330, 760, 440, 940, 360, 1120, 470, 1320, 390, 1600, 460, 1600, 620, 0, 620], prof ? cinza(.12) : "#4A5866");
+    forma([0, 570, 260, 470, 470, 540, 700, 455, 920, 560, 1160, 500, 1400, 575, 1600, 520, 1600, 630, 0, 630], prof ? cinza(.24) : "#2B3945");
+    // lago: profundidade cresce para perto
+    ctx.fillStyle = prof ? g([[0, cinza(.28)], [1, cinza(.7)]], 620, 1000) : g([[0, "#C9925F"], [.3, "#56666F"], [1, "#16232C"]], 620, 1000); ctx.fillRect(0, 620, W, 380);
+    if (!prof) { ctx.strokeStyle = "rgba(255,224,174,.55)"; ctx.lineWidth = 3; [[980, 650, 1120], [1010, 676, 1090], [960, 706, 1140], [1020, 740, 1080]].forEach(([a, y, b]) => { ctx.beginPath(); ctx.moveTo(a, y); ctx.lineTo(b, y); ctx.stroke(); }); }
+    // ilha com árvores no meio
+    forma([560, 640, 640, 600, 760, 596, 860, 626, 900, 650, 560, 650], prof ? cinza(.42) : "#1E2A26");
+    for (const [x, h] of [[640, 90], [680, 120], [720, 100], [770, 80]]) forma([x - 18, 610, x, 610 - h, x + 18, 610], prof ? cinza(.44) : "#18241F");
+    // pedras na margem (perto)
+    forma([0, 820, 180, 760, 360, 790, 520, 860, 600, 1000, 0, 1000], prof ? cinza(.86) : "#121B20");
+    forma([1180, 900, 1300, 820, 1460, 800, 1600, 840, 1600, 1000, 1150, 1000], prof ? cinza(.9) : "#0E161B");
+    // capim no primeiro plano (o mais perto)
+    ctx.strokeStyle = prof ? cinza(1) : "#0A1115"; ctx.lineWidth = 6; ctx.lineCap = "round";
+    for (let i = 0; i < 22; i++) { const x = 40 + i * 14, h = 120 + (i * 37) % 90; ctx.beginPath(); ctx.moveTo(x, 1000); ctx.quadraticCurveTo(x + 6, 1000 - h * .6, x + ((i % 3) - 1) * 30, 1000 - h); ctx.stroke(); }
+  }
+  function fazer(prof) {
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const ctx = c.getContext("2d"); desenhar(ctx, prof);
+    if (!prof) return c;
+    const b = document.createElement("canvas"); b.width = W; b.height = H;     // desfoca o mapa: bordas macias = sem rasgos
+    const bx = b.getContext("2d"); bx.filter = "blur(6px)"; bx.drawImage(c, 0, 0); return b;
+  }
+  const foto = fazer(false), mapa = fazer(true);
+  carregando.textContent = "Carregando o passeio · 100%";
+
+  /* ------------------------------------------------------------------
+     2) WebGL: shader de paralaxe por profundidade (10 iterações)
+     ------------------------------------------------------------------ */
+  const dpr = Math.min(devicePixelRatio || 1, 1.75);
+  let gl = null;
+  if (!calmo && !q.has("2d")) gl = tela.getContext("webgl", { antialias: false, alpha: false, premultipliedAlpha: false });
+  const VS = `attribute vec2 a; varying vec2 v; void main(){ v = a * .5 + .5; v.y = 1. - v.y; gl_Position = vec4(a, 0., 1.); }`;
+  const FS = `precision mediump float;
+    varying vec2 v; uniform sampler2D uI, uD;
+    uniform vec2 uO, uC;    // recorte "cover": origem e escala
+    uniform vec2 uF;        // ponto de fuga (para onde a câmera anda)
+    uniform vec2 uP;        // deslocamento lateral da câmera (paralaxe)
+    uniform float uZ;       // quanto a câmera avançou (perto cresce mais)
+    uniform float uN;       // 0 dia, 1 noite
+    void main(){
+      vec2 p = uO + v * uC, u = p;
+      for (int i = 0; i < 10; i++) {               // acha o ponto da foto que cai neste pixel
+        float d = texture2D(uD, u).r;
+        u = uF + (p - uF - uP * d) / (1. + uZ * d);
+        u = clamp(u, vec2(.001), vec2(.999));
+      }
+      vec3 c = texture2D(uI, u).rgb;
+      float vg = smoothstep(1.25, .35, length((v - .5) * vec2(1., .8)) * 1.4);     // vinheta
+      float l = dot(c, vec3(.299, .587, .114)), luz = smoothstep(.5, .86, l) * smoothstep(-.02, .2, c.r - c.b);
+      c = mix(c, c * vec3(.28, .34, .5) + c * vec3(1.2, .96, .68) * luz * .95, uN);   // noite: azula, luzes quentes ficam
+      gl_FragColor = vec4(c * mix(.82, 1., vg), 1.);
+    }`;
+  let prog, U = {};
+  function iniciarGL() {
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    ["uI", "uD", "uO", "uC", "uF", "uP", "uZ", "uN"].forEach((n) => U[n] = gl.getUniformLocation(prog, n));
+    [foto, mapa].forEach((src, i) => {
+      const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+    });
+    gl.uniform1i(U.uI, 0); gl.uniform1i(U.uD, 1);
+  }
+  let modo = "parado";
+  if (gl) { try { iniciarGL(); modo = "webgl"; } catch (e) { gl = null; } }
+  const c2 = gl ? null : tela.getContext("2d");
+  if (!gl) modo = calmo ? "parado" : "2d";
+  document.getElementById("modo").textContent = { webgl: "WebGL", "2d": "Reserva 2D", parado: "Versão parada" }[modo];
+
+  /* ------------------------------------------------------------------
+     3) Laço: rolagem → câmera. Só roda com a seção visível.
+     ------------------------------------------------------------------ */
+  let cw = 0, ch = 0, topo = 0, alt = 0, visivel = true, pedido = false, mx = 0, my = 0, ax = 0, ay = 0;
+  function medir() {
+    cw = Math.round(tela.clientWidth * dpr); ch = Math.round(tela.clientHeight * dpr);
+    if (tela.width !== cw || tela.height !== ch) { tela.width = cw; tela.height = ch; }
+    const r = sec.getBoundingClientRect(); topo = r.top + scrollY; alt = r.height;
+  }
+  function cobrir() {                       // "object-fit: cover" em coordenadas de textura
+    const ar = (cw / ch) / (W / H);
+    return ar > 1 ? { o: [0, (1 - 1 / ar) / 2], c: [1, 1 / ar] } : { o: [(1 - ar) / 2, 0], c: [ar, 1] };
+  }
+  function quadro() {
+    pedido = false; if (!visivel && modo !== "parado") return;
+    const p = calmo ? 0 : limitar((scrollY - topo) / Math.max(1, alt - innerHeight));
+    const anda = suave(fase(p, 0, .7));                  // 70% do trecho a câmera anda, 30% fica parada
+    sec.style.setProperty("--t", calmo ? 1 : suave(fase(p, .7, .82)).toFixed(3));
+    mx += (ax - mx) * .08; my += (ay - my) * .08;
+    if (gl) {
+      gl.viewport(0, 0, cw, ch);
+      const k = cobrir();
+      gl.uniform2f(U.uO, k.o[0], k.o[1]); gl.uniform2f(U.uC, k.c[0], k.c[1]);
+      gl.uniform2f(U.uF, .58, .56);                            // a câmera vai em direção à ilha
+      gl.uniform2f(U.uP, (anda - .5) * .05 + mx * .02, my * .012);
+      gl.uniform1f(U.uZ, .05 + anda * .38);
+      gl.uniform1f(U.uN, suave(fase(p, .82, 1)) * .85);      // escurece no fim
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    } else {
+      const k = cobrir(), z = 1 + (calmo ? 0 : anda * .12);   // reserva: zoom simples para o ponto de fuga
+      c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, cw, ch);
+      const sw = W * k.c[0] / z, sh = H * k.c[1] / z, sx = W * k.o[0] + (W * k.c[0] - sw) * .58, sy = H * k.o[1] + (H * k.c[1] - sh) * .56;
+      c2.drawImage(foto, sx, sy, sw, sh, 0, 0, cw, ch);
+    }
+    if (Math.abs(ax - mx) + Math.abs(ay - my) > .002) pedir();
+  }
+  const pedir = () => { if (!pedido) { pedido = true; requestAnimationFrame(quadro); } };
+  medir(); quadro(); document.body.classList.add("pronto"); sec.classList.add("pronto");
+  addEventListener("resize", () => { medir(); pedir(); });
+  if (!calmo) {
+    addEventListener("scroll", pedir, { passive: true });
+    new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) pedir(); }, { rootMargin: "10% 0px" }).observe(sec);
+    new ResizeObserver(() => { medir(); pedir(); }).observe(document.documentElement);
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches)
+      sec.addEventListener("pointermove", (e) => { ax = e.clientX / innerWidth - .5; ay = e.clientY / innerHeight - .5; pedir(); });
+    // contexto perdido (celular sem memória): cai para a reserva 2D sem quebrar a página
+    tela.addEventListener("webglcontextlost", (e) => { e.preventDefault(); gl = null; location.search.includes("2d") || console.info("WebGL perdido; recarregue para voltar"); });
+  }
+})();
+</script>
+</body>
+</html>

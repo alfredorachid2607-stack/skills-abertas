@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>regua-antes-depois · exemplo</title>
+<style>
+  :root { --papel: #F3F1EE; --tinta: #262422; --tinta-2: #605B55; --acento: #2F6F73; --lado: max(20px, calc((100vw - 1100px) / 2 + 24px));
+    --ease: cubic-bezier(.2,.7,.2,1); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--papel); color: var(--tinta); line-height: 1.6; }
+  h1, h2 { font-weight: 300; letter-spacing: -.02em; line-height: 1.05; margin: 0 0 .4em; }
+  .sobre { font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--acento); margin: 0 0 14px; }
+  section { padding: 12vh var(--lado); }
+  .intro h1 { font-size: clamp(40px, 6.6vw, 88px); max-width: 14ch; }
+  .intro p, section > p { max-width: 56ch; color: var(--tinta-2); }
+
+  /* ================= A RÉGUA ================= */
+  .regua { --c: 50%; position: relative; aspect-ratio: 8 / 5; border-radius: 24px; overflow: hidden; user-select: none; -webkit-user-select: none;
+    touch-action: pan-y;            /* o dedo na vertical continua rolando a página */
+    cursor: ew-resize; background: #ddd; margin-top: 24px; }
+  .regua__img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  .regua__img--a { clip-path: inset(0 calc(100% - var(--c)) 0 0); }          /* "antes" à esquerda do puxador */
+  .regua__rot { position: absolute; top: 14px; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; background: rgba(38,36,34,.72); color: #fff; pointer-events: none; transition: opacity .3s; }
+  .regua__rot--a { left: 14px; opacity: clamp(0, calc((var(--cn) - 12) / 10), 1); }
+  .regua__rot--b { right: 14px; opacity: clamp(0, calc((88 - var(--cn)) / 10), 1); }
+  .regua__linha { position: absolute; top: 0; bottom: 0; left: var(--c); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); pointer-events: none; }
+  .regua__puxador { position: absolute; top: 50%; left: var(--c); width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%;
+    background: #fff; box-shadow: 0 8px 22px -8px rgba(0,0,0,.45); display: grid; place-items: center; color: var(--tinta); cursor: grab; }
+  .regua__puxador:active { cursor: grabbing; }
+  .regua__puxador:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+  .regua__puxador svg { width: 26px; height: 26px; }
+  .regua__aviso { font-size: 12px; color: var(--tinta-2); margin: 8px 0 0; }
+
+  @media (prefers-reduced-motion: reduce) { .regua__rot { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <section class="intro">
+    <p class="sobre">Exemplo · régua arrastável</p>
+    <h1>Arraste para comparar.</h1>
+    <p>Arraste com o mouse ou o dedo, ou use as setas do teclado no puxador. A régua "acena" uma vez quando aparece, para mostrar que mexe.</p>
+  </section>
+</header>
+
+<main>
+  <section aria-labelledby="t1">
+    <p class="sobre">Antes × depois</p>
+    <h2 id="t1" style="font-size: clamp(28px, 4vw, 48px);">A mesma sala, depois da reforma.</h2>
+
+    <div class="regua" data-regua>
+      <!-- base: DEPOIS (inteira) -->
+      <svg class="regua__img regua__img--b" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Depois: parede verde clara, piso de madeira, luminária e planta (ilustração)">
+        <rect width="800" height="360" fill="#CFDCCF"/><rect y="360" width="800" height="140" fill="#B98A5E"/>
+        <g stroke="#A67A50" stroke-width="2">
+          <path d="M0 390H800M0 425H800M0 462H800"/></g>
+        <rect x="470" y="80" width="200" height="200" fill="#F4EBD6" stroke="#FFFFFF" stroke-width="10"/><path d="M570 80V280M470 180H670" stroke="#FFFFFF" stroke-width="6"/>
+        <rect x="110" y="250" width="260" height="90" rx="14" fill="#3E5F63"/><rect x="100" y="230" width="280" height="40" rx="14" fill="#4D7377"/>
+        <rect x="120" y="340" width="10" height="24" fill="#2B2A28"/><rect x="350" y="340" width="10" height="24" fill="#2B2A28"/>
+        <path d="M720 370 L700 300 L740 300 Z" fill="#C8833F"/><path d="M712 300 C 690 240, 760 230, 726 170 M722 300 C 760 260, 700 230, 742 200" stroke="#4E7F55" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <path d="M420 100 V200" stroke="#2B2A28" stroke-width="3"/><path d="M395 200 H445 L432 225 H408 Z" fill="#E9B04F"/>
+        <ellipse cx="420" cy="300" rx="80" ry="22" fill="#F4D58D" opacity=".25"/>
+      </svg>
+      <!-- por cima: ANTES (recortado pela régua) -->
+      <svg class="regua__img regua__img--a" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Antes: parede cinza manchada, piso frio rachado e janela pequena (ilustração)">
+        <rect width="800" height="360" fill="#A9A6A0"/><rect y="360" width="800" height="140" fill="#8F8C86"/>
+        <g fill="#8C8983" opacity=".7"><ellipse cx="160" cy="120" rx="60" ry="28"/><ellipse cx="640" cy="300" rx="70" ry="30"/><ellipse cx="330" cy="60" rx="40" ry="16"/></g>
+        <path d="M0 360H800M200 360V500M400 360V500M600 360V500M0 430H800" stroke="#7C7974" stroke-width="2"/>
+        <path d="M250 380 L280 420 L270 470 M520 440 L560 470" stroke="#5F5C57" stroke-width="2" fill="none"/>
+        <rect x="520" y="120" width="110" height="110" fill="#C9CCCF" stroke="#7C7974" stroke-width="8"/>
+        <rect x="150" y="270" width="200" height="70" fill="#6E6A64"/><rect x="150" y="340" width="10" height="22" fill="#4A4743"/><rect x="340" y="340" width="10" height="22" fill="#4A4743"/>
+        <path d="M400 0 V40" stroke="#4A4743" stroke-width="3"/><circle cx="400" cy="46" r="8" fill="#D8D6CF"/>
+      </svg>
+      <span class="regua__rot regua__rot--a" aria-hidden="true">Antes</span>
+      <span class="regua__rot regua__rot--b" aria-hidden="true">Depois</span>
+      <div class="regua__linha" aria-hidden="true"></div>
+      <div class="regua__puxador" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Comparar antes e depois">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 3 12l6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <p class="regua__aviso">Imagens ilustrativas.</p>
+  </section>
+
+  <section aria-labelledby="t2">
+    <p class="sobre">Foto × camadas</p>
+    <h2 id="t2" style="font-size: clamp(28px, 4vw, 48px);">A mesma planta, com as medidas por cima.</h2>
+    <p>Sem prometer resultado: a régua compara a mesma imagem com e sem a leitura técnica.</p>
+
+    <div class="regua" data-regua>
+      <svg class="regua__img regua__img--b" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Planta de um apartamento de dois quartos (ilustração)">
+        <rect width="800" height="500" fill="#F7F4EE"/>
+        <g fill="none" stroke="#2D2B28" stroke-width="8"><rect x="80" y="60" width="640" height="380"/><path d="M380 60V250M380 310V440M80 250H300M380 250H520M600 250H720"/></g>
+        <g fill="#E8E1D3"><rect x="120" y="100" width="150" height="100" rx="6"/><rect x="430" y="100" width="150" height="100" rx="6"/><rect x="440" y="320" width="220" height="70" rx="14"/></g>
+        <circle cx="200" cy="360" r="40" fill="#E8E1D3"/>
+      </svg>
+      <svg class="regua__img regua__img--a" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A mesma planta com medidas e nomes dos ambientes (ilustração)">
+        <rect width="800" height="500" fill="#F7F4EE"/>
+        <g fill="none" stroke="#2D2B28" stroke-width="8"><rect x="80" y="60" width="640" height="380"/><path d="M380 60V250M380 310V440M80 250H300M380 250H520M600 250H720"/></g>
+        <g fill="#E8E1D3"><rect x="120" y="100" width="150" height="100" rx="6"/><rect x="430" y="100" width="150" height="100" rx="6"/><rect x="440" y="320" width="220" height="70" rx="14"/></g>
+        <circle cx="200" cy="360" r="40" fill="#E8E1D3"/>
+        <g stroke="#2F6F73" stroke-width="2" fill="none"><path d="M80 30H380M380 30H720M80 24V36M380 24V36M720 24V36"/><path d="M750 60V250M750 250V440M744 60H756M744 250H756M744 440H756"/></g>
+        <g fill="#2F6F73" font-family="system-ui, sans-serif" font-size="20" text-anchor="middle">
+          <text x="230" y="22">3,80 m</text><text x="550" y="22">4,25 m</text><text x="230" y="160">Quarto 1 · 11,4 m²</text><text x="550" y="160">Quarto 2 · 12,7 m²</text>
+          <text x="230" y="300">Cozinha · 9,8 m²</text><text x="550" y="300">Sala · 19,6 m²</text>
+          <text x="772" y="160" transform="rotate(90 772 160)">2,40 m</text><text x="772" y="350" transform="rotate(90 772 350)">2,40 m</text>
+        </g>
+      </svg>
+      <span class="regua__rot regua__rot--a" aria-hidden="true">Com medidas</span>
+      <span class="regua__rot regua__rot--b" aria-hidden="true">Planta</span>
+      <div class="regua__linha" aria-hidden="true"></div>
+      <div class="regua__puxador" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Comparar planta com e sem medidas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 3 12l6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <p class="regua__aviso">Planta e medidas ilustrativas.</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  document.querySelectorAll("[data-regua]").forEach((c) => {
+    const pux = c.querySelector(".regua__puxador");
+    const rotA = c.querySelector(".regua__rot--a").textContent, rotB = c.querySelector(".regua__rot--b").textContent;
+    let v = 50, arrastando = false, mexeu = false;
+
+    function por(nv) {
+      v = limitar(nv, 2, 98);                                 // 2–98: o puxador nunca some na borda
+      c.style.setProperty("--c", v.toFixed(2) + "%");
+      c.style.setProperty("--cn", v.toFixed(2));
+      pux.setAttribute("aria-valuenow", Math.round(v));
+      pux.setAttribute("aria-valuetext", `${Math.round(v)}% ${rotA.toLowerCase()}, ${100 - Math.round(v)}% ${rotB.toLowerCase()}`);
+    }
+    const doX = (x) => { const r = c.getBoundingClientRect(); por(((x - r.left) / r.width) * 100); };
+
+    // ponteiro (mouse, dedo, caneta) na régua inteira, com captura: o arrasto não se perde fora da imagem
+    let x0 = 0, y0 = 0, decidido = false;
+    c.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      mexeu = true; arrastando = true; decidido = e.pointerType === "mouse"; x0 = e.clientX; y0 = e.clientY;
+      c.setPointerCapture(e.pointerId);
+      if (decidido) doX(e.clientX);
+    });
+    c.addEventListener("pointermove", (e) => {
+      if (!arrastando) return;
+      if (!decidido) {                                        // no toque, espera 6 px para saber se é arrasto lateral
+        const dx = Math.abs(e.clientX - x0), dy = Math.abs(e.clientY - y0);
+        if (dx < 6 && dy < 6) return;
+        if (dy > dx) { arrastando = false; return; }          // vertical: deixa a página rolar
+        decidido = true;
+      }
+      doX(e.clientX);
+    });
+    const soltar = () => { arrastando = false; };
+    c.addEventListener("pointerup", soltar); c.addEventListener("pointercancel", soltar);
+
+    // teclado
+    pux.addEventListener("keydown", (e) => {
+      const passos = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -20, PageUp: 20 };
+      if (e.key in passos) { por(v + passos[e.key] * (e.shiftKey ? 2 : 1)); }
+      else if (e.key === "Home") por(2); else if (e.key === "End") por(98); else return;
+      e.preventDefault(); mexeu = true;
+    });
+
+    por(50);
+
+    // "aceno": uma vez, ao aparecer; senoide amortecida de 1,8 s; para se a pessoa mexer
+    if (!calmo) {
+      const io = new IntersectionObserver(([en]) => {
+        if (!en.isIntersecting) return; io.disconnect();
+        let t0 = null;
+        const passo = (t) => {
+          t0 ??= t; const k = (t - t0) / 1800;
+          if (k >= 1 || mexeu) { if (!mexeu) por(50); return; }
+          por(50 + Math.sin(k * Math.PI * 2) * -20 * (1 - k));
+          requestAnimationFrame(passo);
+        };
+        setTimeout(() => requestAnimationFrame(passo), 350);
+      }, { threshold: .5 });
+      io.observe(c);
+    }
+  });
+})();
+</script>
+</body>
+</html>

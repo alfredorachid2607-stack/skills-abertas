@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exemplo · modal e régua acessíveis</title>
+<style>
+:root{ --escuro:#102226; --papel:#F7F4EE; --texto:#1C2A2C; --texto-2:#586668; --metal:#B5875A; --metal-claro:#D9B58A;
+  --sobre-metal:var(--escuro); --foco:#8A5F36;
+  --imagem-a:#D9CFC2; --imagem-b:#B9C7C5; --sombra-cor:rgb(16 34 38 / .45); --veu:rgb(16 34 38 / .55); --sombra-leve:rgb(16 34 38 / .3); --ease:cubic-bezier(.2,.7,.2,1); --raio:22px }
+*{ box-sizing:border-box }
+body{ margin:0; font:400 17px/1.6 system-ui,sans-serif; background:var(--papel); color:var(--texto) }
+main{ max-width:880px; margin:auto; padding:32px 20px }
+button{ font:inherit; min-height:44px; min-width:44px; padding:0 18px; border-radius:999px; border:1px solid var(--texto); background:var(--papel); color:var(--texto); cursor:pointer }
+.btn--metal{ background:linear-gradient(135deg,var(--metal-claro),var(--metal)); color:var(--sobre-metal); border:0 }
+:focus-visible{ outline:3px solid var(--foco); outline-offset:3px }
+
+/* ===== modal nativo ===== */
+dialog.modal{ border:0; padding:0; border-radius:var(--raio); width:min(560px, calc(100% - 32px)); max-height:min(86dvh, 720px);
+  background:var(--papel); color:var(--texto); box-shadow:0 30px 80px -20px var(--sombra-cor) }
+dialog.modal::backdrop{ background:var(--veu) }
+dialog.modal[open]{ animation:entra .28s var(--ease) }
+@keyframes entra{ from{ opacity:0; transform:translateY(16px) scale(.98) } }
+.modal__corpo{ padding:28px 24px 24px; overflow:auto; max-height:inherit }
+.modal__fechar{ position:sticky; top:0; float:right; margin:-8px -8px 0 0 }
+html:has(dialog[open]){ overflow:hidden }               /* trava a página por trás */
+@media (max-width:640px){                               /* folha inferior no celular */
+  dialog.modal{ margin:auto 0 0; width:100%; max-width:100%; border-radius:24px 24px 0 0; max-height:88dvh }
+  dialog.modal[open]{ animation-name:sobe }
+  @keyframes sobe{ from{ transform:translateY(100%) } }
+}
+
+/* ===== régua (antes/depois, foto x planta) ===== */
+.regua{ position:relative; aspect-ratio:16/10; border-radius:var(--raio); overflow:hidden; touch-action:pan-y; user-select:none; --x:50% }
+.regua__img{ position:absolute; inset:0; display:grid; place-items:center; font-size:22px; font-weight:600 }
+.regua__img--a{ background:var(--imagem-a) }
+.regua__img--b{ background:var(--imagem-b); clip-path:inset(0 0 0 var(--x)) }
+.regua__puxador{ position:absolute; top:0; bottom:0; left:var(--x); width:48px; margin-left:-24px; display:grid; place-items:center; cursor:ew-resize }
+.regua__puxador::before{ content:""; position:absolute; top:0; bottom:0; left:50%; width:2px; background:var(--papel) }
+.regua__puxador span{ position:relative; width:46px; height:46px; border-radius:50%; background:var(--papel); box-shadow:0 4px 14px var(--sombra-leve) }
+.regua__puxador:focus-visible span{ outline:3px solid var(--foco); outline-offset:3px }
+.regua__puxador:focus-visible{ outline:none }
+.dica{ color:var(--texto-2); font-size:15px }
+@media (prefers-reduced-motion: reduce){ dialog.modal[open]{ animation:none } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Modal e régua acessíveis</h1>
+
+  <h2>Serviços</h2>
+  <button class="btn--metal" type="button" data-abre="m-servico" aria-haspopup="dialog">Ver detalhes do serviço</button>
+
+  <dialog class="modal" id="m-servico" aria-labelledby="m-servico-titulo">
+    <div class="modal__corpo">
+      <button class="modal__fechar" type="button" data-fecha aria-label="Fechar">✕</button>
+      <h2 id="m-servico-titulo">Avaliação do imóvel</h2>
+      <p>Como funciona, quando procurar e qual é o primeiro passo. Texto de exemplo.</p>
+      <label for="m-nome">Seu nome</label><br>
+      <input id="m-nome" autocomplete="name" style="min-height:44px;width:100%">
+      <p><a href="#contato">Ver contato</a></p>
+      <button class="btn--metal" type="button">Falar no WhatsApp</button>
+    </div>
+  </dialog>
+
+  <h2>Planta × medidas</h2>
+  <p class="dica" id="regua-dica">Arraste o puxador ou use as setas do teclado para comparar.</p>
+  <div class="regua" id="regua">
+    <div class="regua__img regua__img--a" aria-hidden="true">Planta</div>
+    <div class="regua__img regua__img--b" aria-hidden="true">Medidas</div>
+    <div class="regua__puxador" role="slider" tabindex="0"
+         aria-label="Comparar planta e medidas" aria-describedby="regua-dica"
+         aria-valuemin="2" aria-valuemax="98" aria-valuenow="50" aria-valuetext="50% planta, 50% medidas"><span></span></div>
+  </div>
+  <p id="contato">Contato</p>
+</main>
+
+<script>
+/* ============ MODAL (dialog nativo) ============ */
+let quemAbriu = null;
+document.querySelectorAll('[data-abre]').forEach((b) => b.addEventListener('click', () => {
+  const d = document.getElementById(b.dataset.abre);
+  quemAbriu = b;
+  d.showModal();                                   // top layer + fundo inerte + Esc nativos
+  d.querySelector('[data-fecha]')?.focus();        // foco no fechar: previsível no leitor de tela
+}));
+document.querySelectorAll('dialog.modal').forEach((d) => {
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });      // clique no fundo
+  d.querySelectorAll('[data-fecha]').forEach((x) => x.addEventListener('click', () => d.close()));
+  d.addEventListener('close', () => { quemAbriu?.focus({ preventScroll: true }); quemAbriu = null; });
+});
+
+/* ============ RÉGUA (role="slider") ============ */
+(function () {
+  const regua = document.getElementById('regua');
+  const pux = regua.querySelector('[role=slider]');
+  const MIN = 2, MAX = 98;
+  let valor = 50, aceno = 0;
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function definir(v, anunciar = true) {
+    valor = Math.round(Math.min(MAX, Math.max(MIN, v)));
+    regua.style.setProperty('--x', valor + '%');
+    pux.setAttribute('aria-valuenow', valor);
+    if (anunciar) pux.setAttribute('aria-valuetext', `${valor}% planta, ${100 - valor}% medidas`);
+  }
+  function pararAceno() { cancelAnimationFrame(aceno); aceno = 0; }
+
+  pux.addEventListener('keydown', (e) => {
+    const passos = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 10, PageDown: -10 };
+    if (e.key in passos) definir(valor + passos[e.key]);
+    else if (e.key === 'Home') definir(MIN);
+    else if (e.key === 'End') definir(MAX);
+    else return;
+    e.preventDefault(); pararAceno();
+  });
+
+  const pelaPosicao = (e) => { const r = regua.getBoundingClientRect(); definir(((e.clientX - r.left) / r.width) * 100); };
+  regua.addEventListener('pointerdown', (e) => {
+    pararAceno();
+    regua.setPointerCapture(e.pointerId);          // o arrasto não se perde fora da imagem
+    pelaPosicao(e);
+    const mover = (ev) => pelaPosicao(ev);
+    const soltar = () => { regua.removeEventListener('pointermove', mover); };
+    regua.addEventListener('pointermove', mover);
+    regua.addEventListener('pointerup', soltar, { once: true });
+    regua.addEventListener('pointercancel', soltar, { once: true });
+  });
+
+  // "aceno": um balanço amortecido de 1,8 s ensina o gesto; nunca em movimento reduzido
+  if (!calmo) new IntersectionObserver((es, io) => {
+    if (!es[0].isIntersecting) return; io.disconnect();
+    const t0 = performance.now();
+    const passo = (t) => {
+      const k = (t - t0) / 1800; if (k >= 1) { definir(50, false); aceno = 0; return; }
+      definir(50 + Math.sin(k * Math.PI * 3) * 18 * (1 - k), false);
+      aceno = requestAnimationFrame(passo);
+    };
+    aceno = requestAnimationFrame(passo);
+  }, { threshold: .6 }).observe(regua);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplo · Blocos de conversão</title>
+<style>
+  :root{
+    --fundo:#EEF1EC; --cartao:#FFFFFF; --tinta:#1F2A24; --suave:#55615A; --linha:rgba(31,42,36,.13);
+    --acento:#8A3B12; --acento-claro:#F6E3D6; --ok:#1E6B47; --wa:#1E7A4F;
+    --aviso-fundo:#FFF1C9; --aviso-texto:#5B4300;
+    --raio:18px; --max:1120px; --lado:clamp(18px,5vw,48px); --ease:cubic-bezier(.16,1,.3,1);
+    --display:"Futura","Century Gothic","Avenir Next",system-ui,sans-serif;
+    --corpo:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important} /* classes com display:flex não podem "desesconder" o que está hidden */
+  body{margin:0;font:16px/1.6 var(--corpo);color:var(--tinta);background:var(--fundo)}
+  :focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--lado)}
+  .sobre{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--suave);margin:0 0 12px}
+  h1,h2{font-family:var(--display);font-weight:600;letter-spacing:-.015em;text-wrap:balance;margin:0 0 12px}
+  h1{font-size:clamp(34px,6vw,60px);line-height:1.05}
+  h2{font-size:clamp(28px,4vw,42px);line-height:1.1}
+  h3{margin:0;font-size:19px;line-height:1.3}
+  p{margin:0}
+  section{padding:clamp(56px,8vw,96px) 0;border-top:1px solid var(--linha)}
+  .lead{color:var(--suave);font-size:18px;max-width:60ch;margin-bottom:28px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:999px;font:600 16px var(--corpo);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s var(--ease)}
+  .btn:active{transform:scale(.97)}
+  .btn--wa{background:var(--wa);color:#fff}
+  .btn--linha{border-color:var(--linha);background:var(--cartao);color:var(--tinta)}
+  .exemplo{display:inline-block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;background:var(--aviso-fundo);color:var(--aviso-texto);border-radius:6px;padding:3px 8px;font-weight:600}
+  .faixa{background:var(--aviso-fundo);color:var(--aviso-texto);font-size:14px;padding:10px var(--lado);text-align:center}
+  header{padding:clamp(56px,9vw,112px) 0 clamp(40px,6vw,64px)}
+  header .botoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+
+  /* Provas */
+  .numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:16px;margin:0 0 40px;padding:0;list-style:none}
+  .numeros li{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:20px}
+  .numeros b{display:block;font:600 clamp(32px,5vw,44px)/1 var(--display);font-variant-numeric:tabular-nums;color:var(--acento)}
+  .numeros span{color:var(--suave);font-size:15px}
+  .avaliacoes{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+  .aval{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:22px;display:flex;flex-direction:column;gap:12px;margin:0}
+  .aval blockquote{margin:0;font-size:17px}
+  .aval figcaption{color:var(--suave);font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+  .estrelas{display:flex;gap:2px;color:#B7791F}
+  .estrelas svg{width:18px;height:18px}
+  .selos{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;padding:0;list-style:none}
+  .selos li{display:flex;align-items:center;gap:8px;border:1px solid var(--linha);border-radius:999px;padding:8px 14px;background:var(--cartao);font-size:15px}
+  .selos svg{width:18px;height:18px;color:var(--ok);flex:none}
+  .fonte{margin-top:18px;font-size:14px;color:var(--suave)}
+
+  /* Planos */
+  .planos{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:stretch}
+  .plano{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:26px;display:flex;flex-direction:column;gap:14px;position:relative}
+  .plano.destaque{border:2px solid var(--acento);box-shadow:0 30px 60px -40px rgba(138,59,18,.55)}
+  .plano .marca{position:absolute;top:-13px;left:22px;background:var(--acento);color:#fff;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 12px}
+  .plano .preco{font:600 34px/1 var(--display);font-variant-numeric:tabular-nums}
+  .plano .preco small{font:400 15px var(--corpo);color:var(--suave)}
+  .plano ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+  .plano li{padding-left:26px;position:relative}
+  .plano li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:7px;border-left:2px solid var(--ok);border-bottom:2px solid var(--ok);transform:rotate(-45deg)}
+  .plano .btn{margin-top:auto}
+  .nota-preco{font-size:14px;color:var(--suave);margin-top:16px}
+
+  /* Garantia */
+  .garantia{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);background:var(--tinta);color:#EEF1EC;border-radius:calc(var(--raio) + 6px);padding:clamp(24px,5vw,48px)}
+  @media (min-width:760px){.garantia{grid-template-columns:auto 1fr;align-items:center}}
+  .garantia .escudo{width:96px;height:96px;color:#F6E3D6}
+  .garantia p{color:#C8D1CB;max-width:62ch}
+  .garantia ol{margin:12px 0 0;padding-left:20px;color:#C8D1CB}
+
+  /* FAQ */
+  .faq{max-width:780px;display:grid;gap:10px}
+  .faq details{background:var(--cartao);border:1px solid var(--linha);border-radius:14px}
+  .faq summary{cursor:pointer;list-style:none;padding:16px 52px 16px 18px;font-weight:600;position:relative;min-height:48px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"";position:absolute;right:20px;top:50%;width:10px;height:10px;border-right:2px solid var(--tinta);border-bottom:2px solid var(--tinta);transform:translateY(-70%) rotate(45deg);transition:transform .2s var(--ease)}
+  .faq details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+  .faq .resp{padding:0 18px 18px;color:var(--suave)}
+
+  /* CTA final */
+  .final{text-align:center}
+  .final .lead{margin-left:auto;margin-right:auto}
+  .final .botoes{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+  .final .reforco{margin-top:16px;font-size:14px;color:var(--suave)}
+  footer{padding:28px 0 40px;font-size:14px;color:var(--suave);border-top:1px solid var(--linha)}
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="faixa" id="faixa" hidden>Página com <strong>conteúdo de exemplo</strong> marcado em amarelo. Ao publicar (<code>DADOS.publicado = true</code>) tudo que é exemplo some sozinho.</div>
+
+<header>
+  <div class="wrap">
+    <p class="sobre">Serviço Exemplo · atendimento no bairro</p>
+    <h1>Limpeza de estofados com hora marcada e garantia por escrito.</h1>
+    <p class="lead">Os blocos abaixo seguem a ordem que mais converte: prova, preço, garantia, dúvidas e um último convite.</p>
+    <div class="botoes">
+      <a class="btn btn--wa" data-wa="Quero um orçamento de limpeza de estofados." href="#">Pedir orçamento</a>
+      <a class="btn btn--linha" href="#planos">Ver preços</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="provas" aria-labelledby="t-provas">
+    <div class="wrap">
+      <p class="sobre">Provas</p>
+      <h2 id="t-provas">Quem já chamou, voltou</h2>
+      <ul class="numeros" id="numeros"></ul>
+      <div class="avaliacoes" id="avaliacoes"></div>
+      <p class="fonte" id="fonte-aval"></p>
+      <ul class="selos" id="selos"></ul>
+    </div>
+  </section>
+
+  <section id="planos" aria-labelledby="t-planos">
+    <div class="wrap">
+      <p class="sobre">Preços</p>
+      <h2 id="t-planos">Escolha pelo tamanho, não pela surpresa</h2>
+      <p class="lead">Valor fechado antes de começar. Se no local for diferente, você decide antes de qualquer serviço.</p>
+      <div class="planos" id="lista-planos"></div>
+      <p class="nota-preco" id="nota-preco"></p>
+    </div>
+  </section>
+
+  <section id="garantia" aria-labelledby="t-garantia">
+    <div class="wrap">
+      <div class="garantia">
+        <svg class="escudo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+        <div>
+          <h2 id="t-garantia" style="color:#fff"></h2>
+          <p id="garantia-texto"></p>
+          <ol id="garantia-passos"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="t-faq">
+    <div class="wrap">
+      <p class="sobre">Dúvidas</p>
+      <h2 id="t-faq">Antes de você perguntar</h2>
+      <div class="faq" id="lista-faq"></div>
+    </div>
+  </section>
+
+  <section id="final" class="final" aria-labelledby="t-final">
+    <div class="wrap">
+      <h2 id="t-final">Seu sofá limpo nesta semana.</h2>
+      <p class="lead">Mande uma foto do estofado e receba o valor em minutos, sem compromisso.</p>
+      <div class="botoes">
+        <a class="btn btn--wa" data-wa="Quero agendar a limpeza. Vou mandar a foto do estofado." href="#">Mandar foto e agendar</a>
+      </div>
+      <p class="reforco" id="reforco"></p>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Exemplo da skill <strong>blocos-de-conversao</strong>. Nomes, números e avaliações são de exemplo. Licença MIT.</div></footer>
+
+<script>
+/* ===== Dados do cliente =====
+   Regra: tudo que não foi enviado pelo cliente leva exemplo:true.
+   Com publicado:true, itens de exemplo não aparecem e o bloco vazio some. */
+const DADOS = {
+  negocio: "Serviço Exemplo",
+  whatsapp: "+55 (00) 00000-0000",            // EXEMPLO FICTÍCIO (DDD 00). TROCAR.
+  publicado: new URLSearchParams(location.search).has("publicado"), // no site real: true/false fixo
+  linkAvaliacoes: "",                          // link do perfil do PRÓPRIO cliente no Google; vazio = esconde
+  numeros: [
+    { valor: 1200, prefixo: "+", sufixo: "", rotulo: "estofados limpos", exemplo: true },
+    { valor: 4.9, casas: 1, sufixo: "", rotulo: "nota média no Google", exemplo: true },
+    { valor: 8, sufixo: " anos", rotulo: "atendendo no bairro", exemplo: true }
+  ],
+  avaliacoes: [
+    { texto: "Chegaram no horário, mostraram o antes e depois de cada almofada e o sofá secou no mesmo dia.", nome: "Cliente de exemplo", local: "Bairro A", nota: 5, exemplo: true },
+    { texto: "Valor fechado pelo WhatsApp com a foto, sem surpresa no dia. Recomendo.", nome: "Cliente de exemplo", local: "Bairro B", nota: 5, exemplo: true },
+    { texto: "Tiraram uma mancha antiga que eu achava que não saía mais.", nome: "Cliente de exemplo", local: "Bairro C", nota: 5, exemplo: true }
+  ],
+  selos: [
+    { texto: "Garantia de 7 dias por escrito", exemplo: false },
+    { texto: "Nota fiscal em todo serviço", exemplo: false },
+    { texto: "Produtos seguros para pets e crianças", exemplo: true }
+  ],
+  planos: [
+    { nome: "Poltrona ou cadeiras", preco: 90, unidade: "a partir de", itens: ["Até 1 poltrona ou 4 cadeiras", "Secagem em até 6 h", "Impermeabilização opcional"] },
+    { nome: "Sofá até 3 lugares", preco: 220, unidade: "a partir de", destaque: "Mais pedido", destaqueReal: false, itens: ["Sofá de 2 ou 3 lugares", "Almofadas inclusas", "Fotos de antes e depois", "Secagem em até 6 h"] },
+    { nome: "Casa completa", preco: 480, unidade: "a partir de", itens: ["Sofá, 2 poltronas e colchão", "Agendamento em 1 visita", "Impermeabilização com desconto"] }
+  ],
+  precosExemplo: true,
+  garantia: {
+    titulo: "Se a mancha voltar em 7 dias, voltamos sem custo.",
+    texto: "A garantia vale para manchas tratadas no serviço e está escrita no orçamento que você recebe pelo WhatsApp.",
+    passos: ["Mande uma foto da mancha pelo WhatsApp em até 7 dias.", "Marcamos o retorno em até 3 dias úteis.", "Refazemos o tratamento sem cobrar nada."]
+  },
+  faq: [
+    { p: "Quanto tempo demora para secar?", r: "De 4 a 6 horas na maioria dos tecidos. Em dias úmidos, até 8 horas." },
+    { p: "Preciso estar em casa?", r: "Sim, alguém maior de idade precisa receber a equipe. O serviço leva de 1 a 3 horas." },
+    { p: "E se o valor no local for diferente?", r: "Você recebe o valor fechado antes de começarmos. Se mudar, você decide se segue ou não, sem taxa de visita." },
+    { p: "Quais formas de pagamento?", r: "Pix, cartão de débito ou crédito no dia do serviço." },
+    { p: "Atendem no meu bairro?", r: "Mande o bairro pelo WhatsApp: respondemos na hora se atendemos e se há taxa de deslocamento." }
+  ],
+  reforcoFinal: "Resposta em até 15 minutos no horário comercial."
+};
+
+/* ===== Utilidades ===== */
+const numeroWa = (b) => { let d = String(b || "").replace(/\D/g, ""); if (d.length === 10 || d.length === 11) d = "55" + d; return /^55\d{10,11}$/.test(d) ? d : ""; };
+const linkWa = (t) => { const n = numeroWa(DADOS.whatsapp); const q = encodeURIComponent(`Olá, ${DADOS.negocio}!\n${t}\n(vim pelo site)`); return n ? `https://wa.me/${n}?text=${q}` : `https://api.whatsapp.com/send?text=${q}`; };
+const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).replace(/\u00a0/g, " ");
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const visiveis = (lista) => lista.filter((x) => !(DADOS.publicado && x.exemplo));
+const selo = () => el("span", "exemplo", "Exemplo");
+const ESTRELA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+function esconderSeVazio(secaoId, temAlgo) { if (!temAlgo) document.getElementById(secaoId).hidden = true; }
+
+document.querySelectorAll("a[data-wa]").forEach((a) => { a.href = linkWa(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; });
+
+/* ===== Provas ===== */
+const nums = visiveis(DADOS.numeros), avs = visiveis(DADOS.avaliacoes), sls = visiveis(DADOS.selos);
+const ulN = document.getElementById("numeros");
+nums.forEach((n) => {
+  const li = el("li");
+  const b = el("b"); b.dataset.alvo = n.valor; b.dataset.casas = n.casas || 0; b.dataset.pre = n.prefixo || ""; b.dataset.suf = n.sufixo || "";
+  b.textContent = (n.prefixo || "") + n.valor.toLocaleString("pt-BR", { minimumFractionDigits: n.casas || 0 }) + (n.sufixo || "");
+  li.append(b, el("span", null, n.rotulo));
+  if (n.exemplo) { li.append(document.createElement("br"), selo()); }
+  ulN.append(li);
+});
+if (!nums.length) ulN.remove();
+
+const divA = document.getElementById("avaliacoes");
+avs.forEach((a) => {
+  const fig = el("figure", "aval");
+  const est = el("div", "estrelas"); est.setAttribute("role", "img"); est.setAttribute("aria-label", `${a.nota} de 5 estrelas`);
+  est.innerHTML = ESTRELA.repeat(a.nota);
+  const bq = el("blockquote", null, "“" + a.texto + "”");
+  const cap = el("figcaption"); cap.append(el("span", null, `${a.nome} · ${a.local}`));
+  if (a.exemplo) cap.append(selo());
+  fig.append(est, bq, cap);
+  divA.append(fig);
+});
+if (!avs.length) divA.remove();
+const fonte = document.getElementById("fonte-aval");
+if (avs.some((a) => a.exemplo)) fonte.textContent = "Avaliações de exemplo: troque por avaliações reais enviadas pelo cliente, com autorização de quem escreveu.";
+if (DADOS.linkAvaliacoes) { const a = el("a", null, "Ver todas as avaliações no Google"); a.href = DADOS.linkAvaliacoes; a.rel = "noopener"; a.target = "_blank"; fonte.append(" ", a); }
+if (!fonte.textContent) fonte.remove();
+
+const ulS = document.getElementById("selos");
+sls.forEach((s) => { const li = el("li"); li.innerHTML = CHECK; li.append(el("span", null, s.texto)); if (s.exemplo) li.append(selo()); ulS.append(li); });
+if (!sls.length) ulS.remove();
+esconderSeVazio("provas", nums.length + avs.length + sls.length > 0);
+
+/* Contador que corre até o valor (só com movimento e quando aparece) */
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver((ents) => ents.forEach((e) => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    const b = e.target, alvo = +b.dataset.alvo, casas = +b.dataset.casas, t0 = performance.now(), dur = 900;
+    const passo = (t) => { const k = Math.min(1, (t - t0) / dur), v = alvo * (1 - Math.pow(1 - k, 3));
+      b.textContent = b.dataset.pre + v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas }) + b.dataset.suf;
+      if (k < 1) requestAnimationFrame(passo); };
+    requestAnimationFrame(passo);
+  }), { threshold: .6 });
+  document.querySelectorAll(".numeros b").forEach((b) => io.observe(b));
+}
+
+/* ===== Planos ===== */
+const divP = document.getElementById("lista-planos");
+DADOS.planos.forEach((p) => {
+  // "Mais pedido" só é verdade se o cliente confirmou; publicado sem confirmação = sem selo.
+  const destaque = p.destaque && !(DADOS.publicado && !p.destaqueReal);
+  const art = el("article", "plano" + (destaque ? " destaque" : ""));
+  if (destaque) { const m = el("span", "marca", p.destaque + (p.destaqueReal ? "" : " · exemplo")); art.append(m); }
+  const pr = el("p", "preco"); pr.append(el("small", null, p.unidade + " "), document.createElement("br"), brl(p.preco));
+  const ul = el("ul"); p.itens.forEach((i) => ul.append(el("li", null, i)));
+  const a = el("a", "btn " + (destaque ? "btn--wa" : "btn--linha"), "Quero este");
+  a.href = linkWa(`Quero o *${p.nome}* (${p.unidade} ${brl(p.preco)}). Qual o próximo horário?`); a.target = "_blank"; a.rel = "noopener";
+  a.setAttribute("aria-label", `Quero o plano ${p.nome} pelo WhatsApp`);
+  art.append(el("h3", null, p.nome), pr, ul, a);
+  divP.append(art);
+});
+document.getElementById("nota-preco").textContent = DADOS.precosExemplo
+  ? "Preços de exemplo. Troque pelos valores do cliente antes de publicar."
+  : "Valores de referência; o valor final é confirmado pela foto antes do serviço.";
+if (DADOS.publicado && DADOS.precosExemplo) document.getElementById("planos").hidden = true;
+
+/* ===== Garantia ===== */
+document.getElementById("t-garantia").textContent = DADOS.garantia.titulo;
+document.getElementById("garantia-texto").textContent = DADOS.garantia.texto;
+DADOS.garantia.passos.forEach((p) => document.getElementById("garantia-passos").append(el("li", null, p)));
+
+/* ===== FAQ + dados estruturados gerados do mesmo conteúdo ===== */
+const divF = document.getElementById("lista-faq");
+DADOS.faq.forEach((f) => { const d = el("details"); d.append(el("summary", null, f.p), el("p", "resp", f.r)); divF.append(d); });
+const ld = el("script"); ld.type = "application/ld+json";
+ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage",
+  mainEntity: DADOS.faq.map((f) => ({ "@type": "Question", name: f.p, acceptedAnswer: { "@type": "Answer", text: f.r } })) });
+document.head.append(ld);
+
+/* ===== CTA final ===== */
+document.getElementById("reforco").textContent = DADOS.reforcoFinal;
+
+/* ===== Aviso global de exemplo ===== */
+if (!DADOS.publicado && document.querySelector(".exemplo, .marca")) document.getElementById("faixa").hidden = false;
+</script>
+</body>
+</html>

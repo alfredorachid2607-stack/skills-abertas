@@ -1,0 +1,347 @@
+{
+  "_como_usar": "Palavras com * no fim valem como prefixo (tratament* pega tratamento e tratamentos). A busca ignora acento e maiúsculas e também acha a palavra dentro de ids e nomes de código (planoSeringas, metodo__rosto, mini--dente). Um nicho pode usar grupos compartilhados em 'usa'. Uma palavra só é vazamento se for de outro nicho e não estiver nas palavras nem nos grupos do nicho alvo. Edite à vontade: acrescente nichos, palavras e grupos.",
+  "grupos": {
+    "agendamento": [
+      "agende*",
+      "agendar",
+      "agendamento*",
+      "marcar horario",
+      "marque seu horario",
+      "reserve seu horario",
+      "seu horario",
+      "horario marcado"
+    ],
+    "saude": [
+      "paciente*",
+      "tratament*",
+      "doutor*",
+      "doutora*",
+      "clinica*",
+      "consultorio*",
+      "prontuario*",
+      "anamnese",
+      "procediment*"
+    ],
+    "consulta": [
+      "consulta*"
+    ],
+    "compra": [
+      "sacola*",
+      "por na sacola",
+      "carrinho*",
+      "frete*",
+      "finalizar pedido"
+    ],
+    "comida": [
+      "cardapio*",
+      "delivery",
+      "ifood",
+      "taxa de entrega",
+      "retirada no local",
+      "garcom",
+      "vale-refeicao",
+      "vale refeicao"
+    ],
+    "movimento": [
+      "pilates",
+      "alongament*"
+    ]
+  },
+  "nichos": {
+    "perfumaria": {
+      "usa": [
+        "compra"
+      ],
+      "palavras": [
+        "perfume*",
+        "perfumaria*",
+        "fragrancia*",
+        "frasco*",
+        "borrifo*",
+        "eau de",
+        "olfativ*",
+        "colonia*"
+      ]
+    },
+    "imobiliaria": {
+      "usa": [
+        "agendamento"
+      ],
+      "palavras": [
+        "imobiliaria*",
+        "imove*",
+        "imovel",
+        "apartamento*",
+        "corretor*",
+        "corretora*",
+        "creci",
+        "cofeci",
+        "condominio*",
+        "financiament*",
+        "dormitorio*",
+        "suite*",
+        "iptu",
+        "metragem",
+        "terreno*",
+        "escritura*",
+        "aluguel",
+        "locacao",
+        "incorporacao"
+      ]
+    },
+    "odontologia": {
+      "usa": [
+        "agendamento",
+        "saude",
+        "consulta"
+      ],
+      "palavras": [
+        "dente*",
+        "dentista*",
+        "dentari*",
+        "odonto*",
+        "sorriso*",
+        "implante*",
+        "clareament*",
+        "ortodont*",
+        "gengiva*",
+        "protese*",
+        "cro"
+      ]
+    },
+    "estetica": {
+      "usa": [
+        "agendamento",
+        "saude",
+        "consulta"
+      ],
+      "palavras": [
+        "harmonizacao",
+        "seringa*",
+        "toxina botulinica",
+        "botox",
+        "preenchiment*",
+        "bioestimulador*",
+        "peeling*",
+        "rosto*",
+        "skincare"
+      ]
+    },
+    "salao": {
+      "usa": [
+        "agendamento"
+      ],
+      "palavras": [
+        "unha*",
+        "esmalte*",
+        "manicure*",
+        "cabelo*",
+        "escova progressiva",
+        "coloracao",
+        "mechas",
+        "cilios",
+        "sobrancelha*"
+      ]
+    },
+    "barbearia": {
+      "usa": [
+        "agendamento"
+      ],
+      "palavras": [
+        "barba*",
+        "barbeiro*",
+        "barbearia*",
+        "navalha*",
+        "degrade",
+        "pomada modeladora"
+      ]
+    },
+    "pizzaria": {
+      "usa": [
+        "comida",
+        "compra"
+      ],
+      "palavras": [
+        "pizza*",
+        "pizzaiol*",
+        "forno a lenha",
+        "calabresa",
+        "mussarela",
+        "mucarela",
+        "borda recheada"
+      ]
+    },
+    "hamburgueria": {
+      "usa": [
+        "comida",
+        "compra"
+      ],
+      "palavras": [
+        "burger*",
+        "hamburguer*",
+        "hamburgueria*",
+        "smash",
+        "cheddar",
+        "bacon",
+        "batata frita",
+        "chapa"
+      ]
+    },
+    "restaurante": {
+      "usa": [
+        "comida",
+        "compra"
+      ],
+      "palavras": [
+        "restaurante*",
+        "prato do dia",
+        "reserve sua mesa",
+        "reserva de mesa",
+        "chef"
+      ]
+    },
+    "pet-shop": {
+      "usa": [
+        "agendamento",
+        "compra",
+        "saude",
+        "consulta"
+      ],
+      "palavras": [
+        "pet",
+        "pets",
+        "petshop",
+        "cachorro*",
+        "gato*",
+        "cao",
+        "caes",
+        "banho e tosa",
+        "tosa",
+        "veterinari*",
+        "crmv",
+        "racao",
+        "vacina*"
+      ]
+    },
+    "psicologia": {
+      "usa": [
+        "agendamento",
+        "saude",
+        "consulta"
+      ],
+      "palavras": [
+        "psicolog*",
+        "psicoterap*",
+        "terapia*",
+        "terapeut*",
+        "crp",
+        "e-psi",
+        "ansiedade"
+      ]
+    },
+    "fisioterapia-nutricao": {
+      "usa": [
+        "agendamento",
+        "saude",
+        "consulta",
+        "movimento"
+      ],
+      "palavras": [
+        "fisioterap*",
+        "crefito",
+        "coffito",
+        "nutricionista*",
+        "nutricao",
+        "crn",
+        "cfn",
+        "dieta*",
+        "plano alimentar",
+        "reabilitacao"
+      ]
+    },
+    "medicina": {
+      "usa": [
+        "agendamento",
+        "saude",
+        "consulta"
+      ],
+      "palavras": [
+        "medico*",
+        "medica",
+        "medicas",
+        "medicina",
+        "crm",
+        "cfm",
+        "rqe",
+        "exame*"
+      ]
+    },
+    "oficina": {
+      "usa": [
+        "agendamento"
+      ],
+      "palavras": [
+        "oficina*",
+        "mecanic*",
+        "troca de oleo",
+        "freio*",
+        "pneu*",
+        "suspensao",
+        "alinhamento",
+        "balanceamento",
+        "funilaria",
+        "vitrificacao",
+        "polimento automotivo"
+      ]
+    },
+    "energia-solar": {
+      "usa": [
+        "agendamento"
+      ],
+      "palavras": [
+        "painel solar",
+        "paineis solares",
+        "placas solares",
+        "fotovoltaic*",
+        "inversor*",
+        "kwh",
+        "kwp",
+        "conta de luz",
+        "energia solar",
+        "homologacao"
+      ]
+    },
+    "advocacia": {
+      "usa": [
+        "agendamento",
+        "consulta"
+      ],
+      "palavras": [
+        "advogad*",
+        "advocacia",
+        "oab",
+        "processo judicial",
+        "juridic*",
+        "honorario*",
+        "peticao"
+      ]
+    },
+    "academia": {
+      "usa": [
+        "agendamento",
+        "movimento"
+      ],
+      "palavras": [
+        "academia*",
+        "musculacao",
+        "treino*",
+        "personal trainer",
+        "cref",
+        "confef",
+        "crossfit",
+        "halter*",
+        "anilha*"
+      ]
+    }
+  }
+}

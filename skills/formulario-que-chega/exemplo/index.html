@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplo · Formulário que chega</title>
+<!-- A configuração do envio NÃO fica no repositório: o deploy troca a linha abaixo
+     (ex.: sed com a variável de ambiente FORM_CONFIG). Sem ela, o formulário cai no WhatsApp. -->
+<script>window.FORM_CONFIG = window.FORM_CONFIG || null; /*__FORM_CONFIG__*/</script>
+<style>
+  :root{
+    --fundo:#F5F3F7; --cartao:#FFFFFF; --tinta:#231B2E; --suave:#5E566A; --linha:rgba(35,27,46,.16);
+    --acento:#5B3E8C; --ok:#1E6B47; --ok-fundo:#E4F4EC; --erro:#A3261B; --erro-fundo:#FCEBEA; --wa:#1E7A4F;
+    --aviso-fundo:#FFF1C9; --aviso-texto:#5B4300;
+    --max:1080px; --lado:clamp(18px,5vw,48px); --ease:cubic-bezier(.16,1,.3,1);
+    --display:"Charter","Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
+    --corpo:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;font:16px/1.6 var(--corpo);color:var(--tinta);background:var(--fundo)}
+  :focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--lado)}
+  h1,h2{font-family:var(--display);font-weight:700;margin:0 0 10px;text-wrap:balance}
+  h1{font-size:clamp(34px,6vw,58px);line-height:1.05}
+  h2{font-size:clamp(26px,4vw,36px);line-height:1.1}
+  p{margin:0 0 12px}
+  header{padding:clamp(48px,8vw,96px) 0 32px}
+  header p{color:var(--suave);font-size:18px;max-width:58ch}
+  .colunas{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);padding-bottom:64px}
+  @media (min-width:900px){.colunas{grid-template-columns:1.3fr 1fr;align-items:start}}
+  .painel{background:var(--cartao);border:1px solid var(--linha);border-radius:20px;padding:clamp(18px,4vw,32px)}
+  form{display:grid;gap:16px}
+  .campo{display:grid;gap:4px}
+  .campo label{font-weight:600}
+  .campo .ajuda{font-size:14px;color:var(--suave)}
+  input[type=text],input[type=email],input[type=tel],textarea{width:100%;font:16px var(--corpo);padding:11px 12px;min-height:48px;border:1px solid var(--linha);border-radius:12px;background:#fff;color:var(--tinta)}
+  textarea{min-height:110px;resize:vertical}
+  [aria-invalid=true]{border-color:var(--erro)!important;background:var(--erro-fundo)}
+  .erro-campo{color:var(--erro);font-size:14px;font-weight:500;min-height:0}
+  .consent{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;font-size:15px}
+  .consent input{width:22px;height:22px;margin:2px 0 0}
+  .lgpd{font-size:14px;color:var(--suave)}
+  .lgpd a{color:var(--acento)}
+  .pote{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:12px 22px;border-radius:999px;border:1px solid transparent;font:600 16px var(--corpo);cursor:pointer;text-decoration:none}
+  .btn--principal{background:var(--acento);color:#fff}
+  .btn--wa{background:var(--wa);color:#fff}
+  .btn[disabled]{opacity:.55;cursor:progress}
+  .estado{border-radius:12px;padding:12px 14px;font-weight:500}
+  .estado.ok{background:var(--ok-fundo);color:var(--ok)}
+  .estado.erro{background:var(--erro-fundo);color:var(--erro)}
+  .estado .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .estado .acoes a,.estado .acoes button{font:600 14px var(--corpo);min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+  .config{background:var(--aviso-fundo);color:var(--aviso-texto);border-radius:12px;padding:12px 14px;font-size:15px}
+  .config code{background:rgba(0,0,0,.06);padding:1px 5px;border-radius:4px}
+  footer{padding:28px 0 40px;color:var(--suave);font-size:14px;border-top:1px solid var(--linha)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Mensagem enviada é mensagem que chegou.</h1>
+    <p>O formulário só diz "enviado" quando o serviço de e-mail confirma. Sem configuração, ele oferece o WhatsApp com o texto já escrito, e nunca finge.</p>
+  </div>
+</header>
+
+<main class="wrap colunas">
+  <section class="painel" aria-labelledby="t-contato">
+    <h2 id="t-contato">Fale com a gente</h2>
+    <p class="config" id="aviso-config" hidden>Envio por e-mail ainda não configurado: por enquanto, o botão abre o WhatsApp com a sua mensagem. (Para o desenvolvedor: defina <code>FORM_CONFIG</code> no deploy.)</p>
+    <form id="form-contato" novalidate>
+      <div class="campo">
+        <label for="c-nome">Nome</label>
+        <input type="text" id="c-nome" name="nome" autocomplete="name" required aria-describedby="e-c-nome">
+        <span class="erro-campo" id="e-c-nome"></span>
+      </div>
+      <div class="campo">
+        <label for="c-email">E-mail</label>
+        <input type="email" id="c-email" name="email" autocomplete="email" inputmode="email" required aria-describedby="e-c-email">
+        <span class="erro-campo" id="e-c-email"></span>
+      </div>
+      <div class="campo">
+        <label for="c-tel">WhatsApp (opcional)</label>
+        <input type="tel" id="c-tel" name="telefone" autocomplete="tel" inputmode="tel" aria-describedby="a-c-tel">
+        <span class="ajuda" id="a-c-tel">Com DDD, se preferir resposta por lá.</span>
+      </div>
+      <div class="campo">
+        <label for="c-msg">Mensagem</label>
+        <textarea id="c-msg" name="mensagem" required maxlength="2000" aria-describedby="e-c-msg"></textarea>
+        <span class="erro-campo" id="e-c-msg"></span>
+      </div>
+      <!-- Pote de mel: invisível para pessoas, irresistível para robôs. -->
+      <div class="pote" aria-hidden="true"><label>Não preencha <input type="text" name="site_url" tabindex="-1" autocomplete="off"></label></div>
+      <label class="consent"><input type="checkbox" name="aceita_novidades" id="c-novidades"><span>Também quero receber novidades por e-mail (opcional; cancele quando quiser).</span></label>
+      <p class="lgpd">Usamos seus dados só para responder a este contato. <a id="link-politica" href="#">Política de privacidade</a>.</p>
+      <button class="btn btn--principal" type="submit" id="c-enviar">Enviar mensagem</button>
+      <div id="c-estado" role="status" aria-live="polite" tabindex="-1"></div>
+    </form>
+  </section>
+
+  <section class="painel" aria-labelledby="t-news">
+    <h2 id="t-news">Novidades por e-mail</h2>
+    <p class="lgpd">Uma mensagem por mês, no máximo. Sem repassar seu e-mail a ninguém.</p>
+    <p class="config" id="aviso-news" hidden>A newsletter será ligada quando a conta de e-mail do negócio estiver configurada. Até lá, este formulário fica desligado em vez de fingir que inscreveu.</p>
+    <form id="form-news" novalidate>
+      <div class="campo">
+        <label for="n-email">Seu e-mail</label>
+        <input type="email" id="n-email" name="email" autocomplete="email" inputmode="email" required aria-describedby="e-n-email">
+        <span class="erro-campo" id="e-n-email"></span>
+      </div>
+      <div class="pote" aria-hidden="true"><label>Não preencha <input type="text" name="site_url" tabindex="-1" autocomplete="off"></label></div>
+      <label class="consent"><input type="checkbox" id="n-consent" name="consentimento" required aria-describedby="e-n-consent"><span id="n-consent-texto">Aceito receber e-mails com novidades e ofertas. Posso cancelar a qualquer momento pelo link no fim de cada e-mail.</span></label>
+      <span class="erro-campo" id="e-n-consent"></span>
+      <button class="btn btn--principal" type="submit" id="n-enviar">Quero receber</button>
+      <div id="n-estado" role="status" aria-live="polite" tabindex="-1"></div>
+    </form>
+  </section>
+</main>
+<footer><div class="wrap">Exemplo da skill <strong>formulario-que-chega</strong>. Nenhuma chave real neste arquivo. Licença MIT.</div></footer>
+
+<script>
+const DADOS = {
+  negocio: "Negócio Exemplo",
+  whatsapp: "+55 (00) 00000-0000",            // EXEMPLO FICTÍCIO (DDD 00). TROCAR.
+  politica: "#politica-de-privacidade",       // página real da política do cliente
+  tempoMinimoMs: 2500,                        // envio mais rápido que isso = robô
+  tempoLimiteMs: 15000
+};
+const $ = (id) => document.getElementById(id);
+const CFG = window.FORM_CONFIG;               // { provedor: "web3forms", chave } | { provedor: "formspree", id }
+const numeroWa = (b) => { let d = String(b || "").replace(/\D/g, ""); if (d.length === 10 || d.length === 11) d = "55" + d; return /^55\d{10,11}$/.test(d) ? d : ""; };
+const linkWa = (t) => { const n = numeroWa(DADOS.whatsapp); const q = encodeURIComponent(`Olá, ${DADOS.negocio}!\n${t}\n(vim pelo site)`); return n ? `https://wa.me/${n}?text=${q}` : `https://api.whatsapp.com/send?text=${q}`; };
+$("link-politica").href = DADOS.politica;
+
+/* ===== Adaptadores: cada serviço diz para onde e como mandar, e o que conta como sucesso ===== */
+const PROVEDORES = {
+  web3forms: {
+    pronto: (c) => /^[0-9a-f-]{36}$/i.test(c.chave || ""),
+    url: () => "https://api.web3forms.com/submit",
+    corpo: (c, d) => ({ access_key: c.chave, subject: d.assunto, from_name: DADOS.negocio + " (site)", botcheck: false, ...d.campos }),
+    sucesso: (r, j) => r.ok && j && j.success === true
+  },
+  formspree: {
+    pronto: (c) => /^[a-z0-9]{6,12}$/i.test(c.id || ""),
+    url: (c) => `https://formspree.io/f/${c.id}`,
+    corpo: (c, d) => ({ _subject: d.assunto, ...d.campos }),
+    sucesso: (r, j) => r.ok && j && !j.errors
+  }
+};
+const provedor = CFG && PROVEDORES[CFG.provedor] && PROVEDORES[CFG.provedor].pronto(CFG) ? PROVEDORES[CFG.provedor] : null;
+
+async function enviar(assunto, campos) {
+  if (!navigator.onLine) throw new Error("offline");
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), DADOS.tempoLimiteMs);
+  try {
+    const r = await fetch(provedor.url(CFG), {
+      method: "POST", signal: ctrl.signal,
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(provedor.corpo(CFG, { assunto, campos }))
+    });
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (!provedor.sucesso(r, j)) throw new Error("recusado");   // só "ok" de verdade conta
+    return true;
+  } finally { clearTimeout(timer); }
+}
+
+/* ===== Validação: no blur, no envio e com foco no primeiro erro ===== */
+const REGRAS = {
+  nome: (v) => v.trim().length >= 2 || "Escreva seu nome.",
+  email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || "Confira o e-mail: falta o @ ou o domínio (ex.: nome@email.com).",
+  mensagem: (v) => v.trim().length >= 5 || "Conte em poucas palavras o que você precisa.",
+  consentimento: (v, el) => el.checked || "Marque a caixa para confirmar que aceita receber os e-mails."
+};
+function validar(el) {
+  const regra = REGRAS[el.name]; if (!regra) return true;
+  const res = regra(el.value, el), erro = document.getElementById("e-" + el.id);
+  const ok = res === true;
+  el.toggleAttribute("aria-invalid", !ok); if (!ok) el.setAttribute("aria-invalid", "true");
+  if (erro) erro.textContent = ok ? "" : res;
+  return ok;
+}
+function validarTudo(form) {
+  const campos = [...form.querySelectorAll("[name]")].filter((el) => REGRAS[el.name] && !el.closest(".pote"));
+  const ruins = campos.filter((el) => !validar(el));
+  if (ruins.length) ruins[0].focus();
+  return !ruins.length;
+}
+document.querySelectorAll("form input, form textarea").forEach((el) => {
+  el.addEventListener("blur", () => { if (el.value || el.type === "checkbox") validar(el); });
+  el.addEventListener("input", () => { if (el.getAttribute("aria-invalid")) validar(el); });
+});
+
+/* ===== Estados visíveis ===== */
+function estado(id, tipo, texto, acoes = []) {
+  const box = $(id); box.className = "estado " + tipo; box.replaceChildren(document.createTextNode(texto));
+  if (acoes.length) { const d = document.createElement("div"); d.className = "acoes"; acoes.forEach((a) => d.append(a)); box.append(d); }
+  if (tipo === "erro") box.setAttribute("role", "alert"); else box.setAttribute("role", "status");
+  box.focus({ preventScroll: false });
+}
+function botaoWa(texto, rotulo = "Mandar pelo WhatsApp") { const a = document.createElement("a"); a.href = linkWa(texto); a.target = "_blank"; a.rel = "noopener"; a.textContent = rotulo; return a; }
+function ocupado(bt, sim, rotulo) { bt.disabled = sim; bt.setAttribute("aria-busy", String(sim)); bt.textContent = rotulo; }
+const inicio = Date.now();
+const robo = (form) => form.querySelector(".pote input").value !== "" || Date.now() - inicio < DADOS.tempoMinimoMs;
+
+/* ===== Contato ===== */
+const fc = $("form-contato");
+const textoContato = () => `Meu nome é ${$("c-nome").value.trim()}.\n${$("c-msg").value.trim()}${$("c-tel").value.trim() ? "\nWhatsApp: " + $("c-tel").value.trim() : ""}`;
+if (!provedor) { $("aviso-config").hidden = false; $("c-enviar").textContent = "Enviar pelo WhatsApp"; $("c-enviar").classList.replace("btn--principal", "btn--wa"); }
+fc.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!validarTudo(fc)) return;
+  if (!provedor) {                                             // sem serviço: WhatsApp com o texto, de verdade
+    window.open(linkWa(textoContato()), "_blank", "noopener");
+    estado("c-estado", "ok", "Abrimos o WhatsApp com a sua mensagem. Ela só chega quando você tocar em enviar por lá.", [botaoWa(textoContato(), "Abrir o WhatsApp de novo")]);
+    return;
+  }
+  if (robo(fc)) { estado("c-estado", "erro", "Não foi possível enviar. Tente de novo em alguns segundos."); return; }
+  const bt = $("c-enviar"); ocupado(bt, true, "Enviando…");
+  try {
+    await enviar(`Contato pelo site: ${$("c-nome").value.trim()}`, {
+      name: $("c-nome").value.trim(), email: $("c-email").value.trim(), telefone: $("c-tel").value.trim(),
+      message: $("c-msg").value.trim(), quer_novidades: $("c-novidades").checked ? "sim" : "não", pagina: location.href
+    });
+    estado("c-estado", "ok", `Mensagem enviada. ${DADOS.negocio} recebeu no e-mail e responde em até 1 dia útil.`);
+    fc.reset();
+  } catch (err) {
+    const motivo = err.message === "offline" ? "Você está sem internet." : err.name === "AbortError" ? "O envio demorou demais." : "O serviço de e-mail não confirmou o recebimento.";
+    const tentar = document.createElement("button"); tentar.type = "button"; tentar.textContent = "Tentar de novo"; tentar.onclick = () => fc.requestSubmit();
+    estado("c-estado", "erro", `${motivo} Sua mensagem continua aqui, não se perdeu.`, [tentar, botaoWa(textoContato())]);
+  } finally { ocupado(bt, false, "Enviar mensagem"); }
+});
+
+/* ===== Newsletter: consentimento explícito e registro do que foi aceito ===== */
+const fn = $("form-news");
+if (!provedor) { $("aviso-news").hidden = false; fn.querySelectorAll("input,button").forEach((el) => (el.disabled = true)); }
+fn.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!provedor || !validarTudo(fn)) return;
+  if (robo(fn)) { estado("n-estado", "erro", "Não foi possível inscrever. Tente de novo em alguns segundos."); return; }
+  const bt = $("n-enviar"); ocupado(bt, true, "Inscrevendo…");
+  try {
+    await enviar("Nova inscrição na newsletter", {
+      email: $("n-email").value.trim(), tipo: "newsletter",
+      consentimento: "sim", consentimento_texto: $("n-consent-texto").textContent.trim(),
+      consentimento_em: new Date().toISOString(), origem: location.href
+    });
+    estado("n-estado", "ok", "Inscrição recebida. Se chegar um e-mail de confirmação, toque no link para ativar.");
+    fn.reset();
+  } catch (err) {
+    const tentar = document.createElement("button"); tentar.type = "button"; tentar.textContent = "Tentar de novo"; tentar.onclick = () => fn.requestSubmit();
+    estado("n-estado", "erro", "Não conseguimos confirmar a inscrição. Nada foi registrado; tente de novo.", [tentar]);
+  } finally { ocupado(bt, false, "Quero receber"); }
+});
+</script>
+</body>
+</html>

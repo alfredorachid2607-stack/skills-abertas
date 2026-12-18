@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>entradas-no-scroll · exemplo</title>
+<style>
+  :root {
+    --mata: #1F2A24; --mata-2: #2C3A32; --papel: #EEF0EA; --tinta: #1F2A24; --tinta-2: #55625A; --acento: #C2853D; --acento-txt: #8C5A1E;
+    --ease: cubic-bezier(.2,.7,.2,1); --mola: cubic-bezier(.3,1.35,.45,1);
+    --lado: max(20px, calc((100vw - 1180px) / 2 + 24px));
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--papel); color: var(--tinta); line-height: 1.65; overflow-x: clip; }
+  h1, h2, h3 { font-weight: 300; letter-spacing: -.02em; line-height: 1.04; margin: 0 0 .45em; }
+  :focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+  .sobre { font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--acento-txt); display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
+  .sobre::before { content: ""; width: 38px; height: 1px; background: currentColor; }
+  section { padding: 14vh var(--lado); }
+  /* translateX de entrada não pode criar rolagem lateral: recorte na seção (clip não quebra sticky) */
+  header, section { overflow-x: clip; }
+
+  /* ================= ENTRADAS (o JS só marca data-rv e --rd) ================= */
+  [data-rv] { transition: opacity 1s var(--ease), transform 1.2s var(--ease), clip-path 1.3s var(--ease), filter 1s var(--ease); transition-delay: var(--rd, 0s); }
+  [data-rv="sobe"]:not(.visivel) { opacity: 0; transform: translateY(56px); }
+  [data-rv="esq"]:not(.visivel)  { opacity: 0; transform: translateX(-64px); }
+  [data-rv="dir"]:not(.visivel)  { opacity: 0; transform: translateX(64px); }
+  [data-rv="zoom"]:not(.visivel) { opacity: 0; transform: scale(.86); filter: blur(10px); }
+  [data-rv="cortina"]:not(.visivel) { clip-path: inset(0 0 100% 0); }
+  [data-rv="cortina"] { clip-path: inset(0 0 0 0); }
+
+  /* letras e palavras (o pai tem aria-label; os pedaços, aria-hidden) */
+  .rv-pal { display: inline-block; white-space: nowrap; }
+  .rv-l { display: inline-block; opacity: 0; transform: translateY(.5em) rotate(5deg); filter: blur(6px);
+    transition: opacity .8s var(--ease), transform 1.05s var(--ease), filter .9s var(--ease); transition-delay: var(--d, 0s); }
+  .rv-texto.visivel .rv-l { opacity: 1; transform: none; filter: none; }
+
+  .abre { min-height: 100vh; min-height: 100dvh; display: grid; align-content: center; }
+  .abre h1 { font-size: clamp(44px, 8vw, 116px); max-width: 12ch; font-weight: 200; }
+  .abre p { max-width: 50ch; color: var(--tinta-2); font-size: 18px; }
+
+  /* cartões com foto (gradientes no lugar das fotos) */
+  .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .cartao { border-radius: 20px; overflow: hidden; background: #fff; }
+  .foto { aspect-ratio: 4 / 5; position: relative; cursor: pointer; }
+  .foto--1 { background: radial-gradient(80% 60% at 30% 30%, #E7C08E, #A76A33 60%, #5A3A1E); }
+  .foto--2 { background: radial-gradient(70% 70% at 70% 40%, #D9D2BF, #8C8873 55%, #3F4237); }
+  .foto--3 { background: radial-gradient(90% 60% at 50% 80%, #C9A27A, #6F4B2D 60%, #2B2018); }
+  .cartao__txt { padding: 16px 18px 20px; }
+  .cartao__txt h3 { font-size: 22px; margin: 0 0 4px; }
+  .cartao__txt p { margin: 0; color: var(--tinta-2); font-size: 15px; }
+
+  /* painel que se abre (versão por IntersectionObserver: dispara uma vez) */
+  .monta { background: var(--mata); color: var(--papel); border-radius: 0; clip-path: inset(0 0 0 0 round 0); transition: clip-path 1.3s var(--ease); }
+  .monta:not(.visivel) { clip-path: inset(8% 5% 0 5% round 64px 64px 0 0); }
+  .monta > * { transition: translate 1.2s var(--ease) .1s; }
+  .monta:not(.visivel) > * { translate: 0 80px; }
+  .monta h2 { font-size: clamp(34px, 5vw, 66px); max-width: 16ch; }
+  .monta p { max-width: 56ch; color: rgba(238,240,234,.78); }
+  .monta .sobre { color: #E2B57C; }
+
+  /* título gigante que desliza com a rolagem (parábola) */
+  .faixa { padding: 10vh 0; overflow: hidden; }
+  .gigante { font-size: clamp(84px, 19vw, 280px); font-weight: 200; line-height: .9; white-space: nowrap; margin: 0; translate: var(--tx, 0) 0; }
+
+  .lista { display: grid; gap: 0; max-width: 860px; }
+  .lista li { list-style: none; display: grid; grid-template-columns: 70px 1fr; gap: 16px; padding: 22px 0; border-top: 1px solid rgba(31,42,36,.18); }
+  .lista b { font-weight: 300; font-size: 28px; color: var(--acento-txt); font-variant-numeric: tabular-nums; }
+  .lista ul { padding: 0; margin: 0; }
+
+  /* cursor "Ver": só com mouse fino */
+  .cursor { position: fixed; left: 0; top: 0; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; z-index: 20; pointer-events: none;
+    display: grid; place-items: center; color: var(--mata); font-size: 13px; letter-spacing: .2em; text-transform: uppercase;
+    background: radial-gradient(circle at 35% 30%, #FFF6E8, #F0D6AE); box-shadow: 0 10px 30px -10px rgba(0,0,0,.4);
+    scale: 0; opacity: 0; transition: scale .35s var(--mola), opacity .25s; }
+  .cursor.on { scale: 1; opacity: 1; }
+
+  @media (max-width: 760px) {
+    .grade { grid-template-columns: 1fr; }
+    .lista li { grid-template-columns: 48px 1fr; }
+  }
+  /* movimento reduzido: tudo visível, nada se move (o JS também não marca data-rv) */
+  @media (prefers-reduced-motion: reduce) {
+    [data-rv], .rv-l, .monta, .monta > * { transition: none !important; opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; translate: none !important; }
+    .gigante { translate: none; }
+    .cursor { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="cursor" aria-hidden="true">Ver</div>
+
+<header class="abre">
+  <p class="sobre" id="s1">Ateliê de móveis · exemplo</p>
+  <h1 class="rv-texto" data-letras>Madeira que dura gerações.</h1>
+  <p id="lead">Cada bloco desta página entra de um jeito, declarado numa lista no fim do arquivo. O texto continua legível para leitores de tela.</p>
+</header>
+
+<section>
+  <p class="sobre">Peças da semana</p>
+  <h2 class="rv-texto" data-palavras style="font-size: clamp(32px, 4.6vw, 58px); max-width: 18ch;">Feitas sob medida, uma de cada vez.</h2>
+  <div class="grade">
+    <article class="cartao"><div class="foto foto--1" role="img" aria-label="Mesa de jantar em madeira clara (ilustração)"></div><div class="cartao__txt"><h3>Mesa de jantar</h3><p>Tampo inteiriço, encaixe sem parafuso.</p></div></article>
+    <article class="cartao"><div class="foto foto--2" role="img" aria-label="Cadeira de encosto curvo (ilustração)"></div><div class="cartao__txt"><h3>Cadeira curva</h3><p>Encosto moldado a vapor.</p></div></article>
+    <article class="cartao"><div class="foto foto--3" role="img" aria-label="Estante baixa em madeira escura (ilustração)"></div><div class="cartao__txt"><h3>Estante baixa</h3><p>Prateleiras reguláveis.</p></div></article>
+  </div>
+</section>
+
+<div class="faixa"><p class="gigante" aria-hidden="true">feito à mão</p></div>
+
+<section class="monta">
+  <p class="sobre">Painel que se abre</p>
+  <h2 class="rv-texto" data-palavras>Do tronco à sala, em quatro etapas.</h2>
+  <p>O painel nasce como um cartão de cantos arredondados e cresce até a largura toda. O conteúdo sobe junto.</p>
+</section>
+
+<section>
+  <p class="sobre">Etapas</p>
+  <ul class="lista">
+    <li><b>1</b><div><h3>Escolha da tora</h3><p>Madeira de reflorestamento, seca por seis meses.</p></div></li>
+    <li><b>2</b><div><h3>Desenho</h3><p>Medidas do seu espaço, desenho aprovado antes do corte.</p></div></li>
+    <li><b>3</b><div><h3>Marcenaria</h3><p>Encaixes à mão e acabamento com óleo natural.</p></div></li>
+    <li><b>4</b><div><h3>Entrega</h3><p>Montagem no local e manual de cuidados.</p></div></li>
+  </ul>
+</section>
+
+<script>
+(() => {
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* ---------- quebra acessível: aria-label no pai, aria-hidden nos pedaços ---------- */
+  function quebrar(el, porLetra) {
+    const texto = el.textContent.trim().replace(/\s+/g, " ");
+    el.setAttribute("aria-label", texto);
+    let n = 0;
+    el.innerHTML = texto.split(" ").map((pal) => {
+      if (!porLetra) return `<span class="rv-pal" aria-hidden="true"><span class="rv-l" style="--d:${(n++ * 80)}ms">${pal}</span></span>`;
+      const letras = [...pal].map((c) => `<span class="rv-l" style="--d:${(n++ * 38)}ms">${c}</span>`).join("");
+      n++; // a pausa do espaço
+      return `<span class="rv-pal" aria-hidden="true">${letras}</span>`;
+    }).join(" ");
+  }
+  $$("[data-letras]").forEach((el) => quebrar(el, true));
+  $$("[data-palavras]").forEach((el) => quebrar(el, false));
+
+  /* ---------- catálogo declarativo: [seletor, tipo, escada (ms entre irmãos), atraso (ms)] ---------- */
+  const ENTRADAS = [
+    ["#s1", "sobe"], ["#lead", "sobe", 0, 500],
+    [".cartao", "sobe", 110], [".foto", "zoom", 110, 120],
+    [".lista li", "esq", 90],
+    ["section > .sobre", "dir"],
+  ];
+
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const el = e.target; el.classList.add("visivel"); io.unobserve(el);
+    // depois da entrada, tira data-rv: hovers e transições normais não herdam a transição lenta
+    if (el.dataset.rv) setTimeout(() => { el.removeAttribute("data-rv"); el.style.removeProperty("--rd"); }, 2400);
+  }), { threshold: .12, rootMargin: "0px 0px -8% 0px" });
+
+  if (!calmo) {
+    ENTRADAS.forEach(([sel, tipo, escada = 0, atraso = 0]) => $$(sel).forEach((el, i) => {
+      if (el.dataset.rv) return;
+      el.dataset.rv = tipo;
+      const d = atraso + i * escada; if (d) el.style.setProperty("--rd", `${d}ms`);
+      io.observe(el);
+    }));
+    $$(".rv-texto, .monta").forEach((el) => io.observe(el));
+  } else {
+    $$(".rv-texto, .monta").forEach((el) => el.classList.add("visivel"));
+  }
+
+  /* ---------- título gigante em parábola (mini motor; versão completa: skill motor-rolagem-vars) ---------- */
+  const gig = document.querySelector(".gigante");
+  let pedido = false, visivel = false;
+  const quadro = () => {
+    pedido = false; if (!visivel) return;
+    const r = gig.getBoundingClientRect(), vh = innerHeight;
+    const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+    gig.style.setProperty("--tx", `${(-Math.pow(p - .45, 2) * 80).toFixed(2)}vw`);
+  };
+  if (!calmo) {
+    new IntersectionObserver(([e]) => { visivel = e.isIntersecting; quadro(); }).observe(gig);
+    addEventListener("scroll", () => { if (!pedido) { pedido = true; requestAnimationFrame(quadro); } }, { passive: true });
+  }
+
+  /* ---------- cursor "Ver": só mouse fino; o laço para quando o cursor para ---------- */
+  if (!calmo && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const cur = document.querySelector(".cursor");
+    let x = 0, y = 0, ax = 0, ay = 0, rodando = false;
+    const passo = () => {
+      x += (ax - x) * .2; y += (ay - y) * .2;
+      cur.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      if (Math.abs(ax - x) + Math.abs(ay - y) > .3) requestAnimationFrame(passo); else rodando = false;
+    };
+    addEventListener("pointermove", (e) => {
+      ax = e.clientX; ay = e.clientY;
+      cur.classList.toggle("on", !!e.target.closest(".foto"));
+      if (!rodando) { rodando = true; requestAnimationFrame(passo); }
+    }, { passive: true });
+    addEventListener("scroll", () => cur.classList.remove("on"), { passive: true });
+  }
+})();
+</script>
+</body>
+</html>

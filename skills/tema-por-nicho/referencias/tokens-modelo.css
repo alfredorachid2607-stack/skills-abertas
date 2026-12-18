@@ -1,0 +1,64 @@
+/* =====================================================================
+   TEMA · <nicho>  —  o ÚNICO lugar do site com cores e fontes escritas.
+   Todo o resto do CSS (e o JS) usa var(--papel). Para trocar de nicho,
+   troque só este bloco. Nomes são de PAPEL, nunca de cor (--metal, não --ouro).
+   Valores abaixo: exemplo "perfumaria" (aprovado no checar_tema.py).
+   ===================================================================== */
+:root{
+  /* ---- 4 papéis (sem #000 e sem #fff) ---- */
+  --escuro:   #1F1611;   /* fundo escuro TINGIDO (chocolate, petróleo, tijolo, noite) */
+  --papel:    #FAF6F0;   /* fundo claro "papel" */
+  --texto:    #2B201A;   /* texto corrido sobre o papel */
+  --texto-2:  #6E5E52;   /* secundário = o escuro mais claro (≥ 4,5:1 no papel) */
+
+  /* ---- metal em 3 tons (ouro, latão, bronze, cobre, prata…) ---- */
+  --metal:        #B48C58;  /* base: fios, ícones, gradiente do botão */
+  --metal-claro:  #DCC195;  /* brilho: ponta clara do gradiente, destaque no escuro */
+  --metal-creme:  #F2E6D2;  /* quase-creme: fundos suaves, selos, realce */
+
+  /* ---- papéis derivados (usados pelos componentes) ---- */
+  --sobre-escuro:   #F4EDE3;          /* texto corrido sobre o escuro */
+  --sobre-escuro-2: #BDAE9F;          /* secundário sobre o escuro */
+  --acento-texto:   #85643A;          /* metal escurecido: passa AA como TEXTO no papel */
+  --sobre-metal:    var(--escuro);    /* texto do botão de metal */
+  --metal-grad:     linear-gradient(135deg, var(--metal-claro), var(--metal));
+  --secao-escura:   var(--escuro);    /* seções escuras (nunca um marrom fixo no componente) */
+  --linha:          rgb(43 32 26 / .14);   /* fios e bordas no claro */
+  --linha-escuro:   rgb(244 237 227 / .16);/* fios e bordas no escuro */
+  --sombra-cor:     rgb(31 22 17 / .28);   /* sombra tingida do escuro */
+  --brilho-metal:   rgb(180 140 88 / .55); /* sombra colorida do botão no hover */
+  --cursor:         var(--metal-claro);
+  --particula-rgb:  220 193 149;      /* canvas: `rgb(${cor} / a)` lido do CSS */
+
+  /* ---- 3 fontes com papéis fixos ---- */
+  --f-display: "Jost", system-ui, sans-serif;               /* H1 fino gigante + corpo e interface */
+  --f-titulo:  "Cormorant Garamond", Georgia, serif;        /* H2/H3 */
+  --f-sotaque: "Pinyon Script", cursive;                    /* UMA palavra por título; nunca em parágrafo/botão */
+
+  /* ---- escala tipográfica ---- */
+  --t-h1: clamp(50px, 7vw, 104px);
+  --t-h2: clamp(38px, 5vw, 66px);
+  --t-sobre: 12px;              /* sobretítulo em caixa alta, letter-spacing .28em */
+  --peso-h1: 200;
+  --peso-h2: 500;
+
+  /* ---- movimento e medidas (iguais em todo nicho) ---- */
+  --ease:     cubic-bezier(.2,.7,.2,1);
+  --ease-lux: cubic-bezier(.77,0,.18,1);
+  --mola:     cubic-bezier(.34,1.56,.64,1);
+  --max:  1240px;
+  --lado: clamp(20px, 5vw, 64px);
+  --raio: 18px;
+  --alvo: 44px;                 /* alvo mínimo de toque */
+}
+
+/* ---- Exemplos de uso (nenhuma cor escrita aqui) ---- */
+body{ background: var(--papel); color: var(--texto); font-family: var(--f-display); font-weight: 300; }
+h1{ font: var(--peso-h1) var(--t-h1)/1 var(--f-display); letter-spacing: -.03em; }
+h2{ font: var(--peso-h2) var(--t-h2)/1.05 var(--f-titulo); text-wrap: balance; }
+h2 em, h1 em{ font-family: var(--f-sotaque); font-style: normal; font-size: 1.1em; color: var(--acento-texto); }
+.secao--escura{ background: var(--secao-escura); color: var(--sobre-escuro); }
+.secao--escura h2 em{ color: var(--metal-claro); }
+.btn--metal{ background: var(--metal-grad); color: var(--sobre-metal); min-height: var(--alvo); }
+.btn--metal:hover{ box-shadow: 0 16px 30px -12px var(--brilho-metal); }
+.sobretitulo{ font: 500 var(--t-sobre)/1.4 var(--f-display); letter-spacing: .28em; text-transform: uppercase; color: var(--acento-texto); }

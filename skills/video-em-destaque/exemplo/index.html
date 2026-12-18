@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplo · Vídeo em destaque</title>
+<style>
+  :root{
+    --fundo:#11181C; --tinta:#EEF2F1; --suave:#A9B6B3; --linha:rgba(238,242,241,.14); --acento:#E3A15B; --wa:#1E7A4F;
+    --max:1080px; --lado:clamp(18px,5vw,48px); --ease:cubic-bezier(.16,1,.3,1);
+    --display:"Gill Sans","Gill Sans MT","Trebuchet MS",system-ui,sans-serif;
+    --corpo:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important} /* classes com display:flex não podem "desesconder" o que está hidden */
+  body{margin:0;font:16px/1.6 var(--corpo);color:var(--tinta);background:var(--fundo)}
+  :focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--lado)}
+  h1,h2{font-family:var(--display);font-weight:600;margin:0 0 12px;text-wrap:balance}
+  h1{font-size:clamp(34px,6vw,60px);line-height:1.05}
+  h2{font-size:clamp(26px,4vw,40px);line-height:1.1}
+  .sobre{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--acento);margin:0 0 12px}
+  header{min-height:100vh;min-height:100dvh;display:grid;align-items:center}
+  header p{color:var(--suave);max-width:56ch;font-size:18px}
+  section{padding:clamp(56px,9vw,104px) 0}
+  .palco{position:relative;border-radius:22px;overflow:hidden;background:#0a0f12;aspect-ratio:16/9;box-shadow:0 40px 80px -40px #000}
+  @media (max-width:640px){.palco{aspect-ratio:4/5}}
+  .palco video{width:100%;height:100%;object-fit:cover;display:block}
+  .controles{position:absolute;left:12px;top:12px;display:flex;gap:8px} /* em cima: a legenda fica embaixo */
+  .controles button{min-width:48px;min-height:48px;border-radius:999px;border:0;background:rgba(10,15,18,.72);color:#fff;font:600 14px var(--corpo);display:inline-flex;align-items:center;gap:8px;padding:0 16px;cursor:pointer}
+  .controles svg{width:20px;height:20px}
+  .grande{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:0;background:rgba(10,15,18,.66);color:#fff;cursor:pointer;display:grid;place-items:center}
+  .grande svg{width:34px;height:34px;margin-left:4px}
+  .grande[hidden]{display:none}
+  .falha{position:absolute;inset:auto 12px 76px 12px;background:rgba(10,15,18,.8);border-radius:12px;padding:10px 14px;font-size:14px}
+  details.transcricao{margin-top:16px;border:1px solid var(--linha);border-radius:14px;padding:0 16px}
+  details.transcricao summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600}
+  details.transcricao p{color:var(--suave)}
+  .rodape-video{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
+  .btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:999px;text-decoration:none;font:600 15px var(--corpo)}
+  .btn--wa{background:var(--wa);color:#fff}
+  .btn--linha{border:1px solid var(--linha);color:var(--tinta)}
+  .selo{font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:#FFF1C9;color:#5B4300;border-radius:6px;padding:3px 8px}
+  footer{padding:28px 0 40px;color:var(--suave);font-size:14px;border-top:1px solid var(--linha)}
+  ::cue{font:500 18px/1.3 var(--corpo);background:rgba(0,0,0,.72)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="sobre">Estúdio Exemplo</p>
+    <h1>Role até o vídeo: ele só carrega quando aparece.</h1>
+    <p>Até lá, nenhum byte de vídeo é baixado. Ele toca mudo quando está na tela, pausa quando sai e respeita quem prefere menos movimento.</p>
+  </div>
+</header>
+
+<main>
+  <section id="sobre" aria-labelledby="t-sobre">
+    <div class="wrap">
+      <p class="sobre">Antes do vídeo</p>
+      <h2 id="t-sobre">Conteúdo normal da página</h2>
+      <p style="color:var(--suave);max-width:60ch">O vídeo fica mais abaixo. Ele só começa a baixar quando falta pouco para aparecer (300px), e só toca quando 40% dele está na tela.</p>
+      <div style="height:40vh" aria-hidden="true"></div>
+    </div>
+  </section>
+  <section id="video" aria-labelledby="t-video">
+    <div class="wrap">
+      <p class="sobre">Por dentro</p>
+      <h2 id="t-video">Oito segundos que mostram o lugar</h2>
+      <div class="palco">
+        <!-- preload="none" + data-src: o navegador não baixa nada até o script decidir. -->
+        <video id="vd" muted playsinline loop preload="none" poster="midia/poster.jpg"
+               width="960" height="540" aria-describedby="transcricao-texto">
+          <source data-src="midia/video.webm" type="video/webm">
+          <source data-src="midia/video.mp4" type="video/mp4">
+          <!-- A legenda entra pelo script: <track src> num arquivo aberto direto do disco (file://) é bloqueado. -->
+        </video>
+        <button class="grande" id="bt-grande" type="button" aria-label="Assistir ao vídeo (8 segundos)" hidden>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+        </button>
+        <div class="controles" id="controles" hidden>
+          <button type="button" id="bt-play" aria-label="Pausar vídeo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="ic-play" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+          <button type="button" id="bt-som" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path id="ic-som" d="M17 9l4 6M21 9l-4 6"/></svg><span>Ligar som</span></button>
+        </div>
+        <p class="falha" id="falha" hidden>O vídeo não carregou. A descrição abaixo mostra o que ele apresenta.</p>
+      </div>
+      <details class="transcricao">
+        <summary>O que aparece no vídeo (versão em texto)</summary>
+        <p id="transcricao-texto">Vídeo de exemplo com cores em movimento, sem falas, com som ambiente. No site do cliente, descreva aqui o que o vídeo mostra: o espaço, o serviço sendo feito e quem atende.</p>
+      </details>
+      <div class="rodape-video">
+        <span class="selo">Vídeo de exemplo</span>
+        <span style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn--linha" id="perfil" href="#" hidden>Mais vídeos no perfil</a>
+          <a class="btn btn--wa" id="wa-video" href="#">Quero conhecer pessoalmente</a>
+        </span>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Exemplo da skill <strong>video-em-destaque</strong>. Vídeo gerado só para o exemplo. Licença MIT.</div></footer>
+
+<script type="text/vtt" id="vtt">
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+[som ambiente] Vídeo de exemplo: troque pelo vídeo do cliente.
+
+00:00:03.000 --> 00:00:06.000
+Mostre o lugar, o serviço sendo feito e quem atende.
+
+00:00:06.000 --> 00:00:08.000
+Termine com o convite: chame no WhatsApp.
+</script>
+<script>
+const DADOS = {
+  negocio: "Estúdio Exemplo",
+  whatsapp: "+55 (00) 00000-0000",      // EXEMPLO FICTÍCIO (DDD 00). TROCAR.
+  perfilVideos: "",                     // perfil do PRÓPRIO cliente (Instagram/TikTok/YouTube). Vazio = sem link.
+  temSom: true
+};
+const $ = (id) => document.getElementById(id);
+const numeroWa = (b) => { let d = String(b || "").replace(/\D/g, ""); if (d.length === 10 || d.length === 11) d = "55" + d; return /^55\d{10,11}$/.test(d) ? d : ""; };
+const linkWa = (t) => { const n = numeroWa(DADOS.whatsapp); const q = encodeURIComponent(`Olá, ${DADOS.negocio}!\n${t}\n(vim pelo site)`); return n ? `https://wa.me/${n}?text=${q}` : `https://api.whatsapp.com/send?text=${q}`; };
+const wa = $("wa-video"); wa.href = linkWa("Vi o vídeo no site e quero conhecer pessoalmente. Qual o melhor horário para visitar?"); wa.target = "_blank"; wa.rel = "noopener";
+if (DADOS.perfilVideos) { const p = $("perfil"); p.href = DADOS.perfilVideos; p.target = "_blank"; p.rel = "noopener"; p.hidden = false; }
+
+const vd = $("vd");
+const calmo = matchMedia("(prefers-reduced-motion: reduce)");
+const economia = () => { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))); };
+let carregado = false, pausadoPelaPessoa = false, visivel = false;
+
+function carregar() {                                    // troca data-src por src e só então baixa
+  if (carregado) return; carregado = true;
+  vd.querySelectorAll("source[data-src]").forEach((s) => { s.src = s.dataset.src; s.removeAttribute("data-src"); });
+  // Só é falha quando a ÚLTIMA fonte falha (a primeira pode só não ser suportada). E só depois de ter src:
+  // um <source> sem src dispara "error" logo na carga da página.
+  vd.querySelector("source:last-of-type").addEventListener("error", falhou);
+  vd.preload = "metadata"; vd.load();
+}
+function falhou() { $("falha").hidden = false; $("controles").hidden = true; $("bt-grande").hidden = true; }
+
+/* Legendas: no servidor, <track src="midia/legendas.vtt">; aberto do disco, as mesmas legendas
+   vêm do bloco <script type="text/vtt"> (o navegador bloqueia .vtt em file://). */
+(function legendas() {
+  if (/^https?:$/.test(location.protocol)) {
+    const t = document.createElement("track");
+    Object.assign(t, { kind: "captions", srclang: "pt-BR", label: "Português", src: "midia/legendas.vtt", default: true });
+    vd.append(t); return;
+  }
+  const tt = vd.addTextTrack("captions", "Português", "pt-BR"); tt.mode = "showing";
+  const seg = (h) => h.split(":").reverse().reduce((s, p, i) => s + parseFloat(p) * 60 ** i, 0);
+  $("vtt").textContent.split(/\n\s*\n/).forEach((bloco) => {
+    const m = bloco.match(/([\d:.]+)\s*-->\s*([\d:.]+)[^\n]*\n([\s\S]+)/);
+    if (m) tt.addCue(new VTTCue(seg(m[1]), seg(m[2]), m[3].trim()));
+  });
+})();
+const autoplayPermitido = () => !calmo.matches && !economia() && !pausadoPelaPessoa;
+function atualizarBotoes() {
+  const tocando = !vd.paused;
+  $("bt-play").setAttribute("aria-label", tocando ? "Pausar vídeo" : "Tocar vídeo");
+  $("ic-play").setAttribute("d", tocando ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M7 4.5v15l12-7.5z");
+  $("bt-grande").hidden = tocando || !carregado && autoplayPermitido();
+  $("controles").hidden = !carregado || (!tocando && vd.currentTime === 0);
+}
+async function tocar() { carregar(); try { await vd.play(); } catch (e) { /* bloqueado: fica o pôster com o botão */ } atualizarBotoes(); }
+
+/* 1) Perto da tela: carrega. 2) 40% visível: toca (se permitido). Fora: pausa. */
+new IntersectionObserver(([e]) => { if (e.isIntersecting && autoplayPermitido()) carregar(); }, { rootMargin: "300px 0px" }).observe(vd);
+new IntersectionObserver(([e]) => {
+  visivel = e.isIntersecting;
+  if (visivel && autoplayPermitido()) tocar();
+  else if (!visivel && !vd.paused) { vd.pause(); atualizarBotoes(); }
+}, { threshold: .4 }).observe(vd);
+document.addEventListener("visibilitychange", () => { if (document.hidden && !vd.paused) vd.pause(); else if (!document.hidden && visivel && autoplayPermitido()) tocar(); });
+
+/* Controles próprios (alvos de 48px) */
+$("bt-grande").onclick = () => { pausadoPelaPessoa = false; tocar(); $("bt-play").focus(); };
+$("bt-play").onclick = () => { if (vd.paused) { pausadoPelaPessoa = false; tocar(); } else { pausadoPelaPessoa = true; vd.pause(); atualizarBotoes(); } };
+$("bt-som").hidden = !DADOS.temSom;
+$("bt-som").onclick = () => {
+  vd.muted = !vd.muted;
+  if (!vd.muted) { vd.currentTime = 0; tocar(); }       // ligou o som: recomeça para ouvir do início
+  $("bt-som").setAttribute("aria-pressed", String(!vd.muted));
+  $("bt-som").querySelector("span").textContent = vd.muted ? "Ligar som" : "Desligar som";
+  $("ic-som").setAttribute("d", vd.muted ? "M17 9l4 6M21 9l-4 6" : "M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11");
+};
+vd.addEventListener("play", atualizarBotoes); vd.addEventListener("pause", atualizarBotoes);
+
+calmo.addEventListener("change", () => { if (calmo.matches && !vd.paused) { vd.pause(); } atualizarBotoes(); });
+atualizarBotoes();
+</script>
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplo · Pedido com sacola</title>
+<style>
+  :root{
+    --fundo:#F4EFE9; --cartao:#FFFDFB; --tinta:#2B1E16; --suave:#6B5A4E; --linha:rgba(43,30,22,.14);
+    --acento:#7A2E1F; --acento-claro:#F3DCD3; --wa:#1E7A4F; --erro:#A3261B;
+    --raio:16px; --max:1120px; --lado:clamp(16px,5vw,48px);
+    --ease:cubic-bezier(.16,1,.3,1); --mola:cubic-bezier(.34,1.56,.64,1);
+    --display:"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif;
+    --corpo:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    --barra:72px;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important} /* classes com display:flex não podem "desesconder" o que está hidden */
+  body{margin:0;font:16px/1.55 var(--corpo);color:var(--tinta);background:var(--fundo);padding-bottom:calc(var(--barra) + 24px + env(safe-area-inset-bottom))}
+  @media (min-width:900px){body{padding-bottom:0}}
+  :focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--lado)}
+  .sobre{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--suave);margin:0 0 10px}
+  h1,h2{font-family:var(--display);font-weight:700;margin:0 0 12px;text-wrap:balance}
+  h1{font-size:clamp(38px,7vw,72px);line-height:1}
+  h2{font-size:clamp(28px,4vw,42px);line-height:1.08}
+  p{margin:0}
+  header{padding:clamp(48px,9vw,104px) 0 32px}
+  header p.lead{color:var(--suave);font-size:18px;max-width:54ch}
+  section{padding:32px 0 56px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;margin:0 0 8px;scrollbar-width:none}
+  .chips button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--linha);background:var(--cartao);font:500 15px var(--corpo);color:var(--tinta);cursor:pointer}
+  .chips button[aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  .grade{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+  .prod{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden;display:flex;flex-direction:column}
+  .prod .foto{aspect-ratio:16/10;background:var(--c,#d9c3ad)}
+  .prod .corpo{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .prod h3{margin:0;font-size:18px}
+  .prod .desc{color:var(--suave);font-size:14.5px}
+  .prod .rodape{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:10px}
+  .preco{font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid transparent;font:600 15px var(--corpo);cursor:pointer;text-decoration:none}
+  .btn--por{background:var(--acento);color:#fff}
+  .btn--wa{background:var(--wa);color:#fff;min-height:52px;width:100%}
+  .btn--linha{background:transparent;border-color:var(--linha);color:var(--tinta)}
+  .qtd{display:inline-flex;align-items:center;border:1px solid var(--linha);border-radius:999px;background:#fff}
+  .qtd button{width:44px;height:44px;border:0;background:none;font:600 20px var(--corpo);color:var(--tinta);cursor:pointer;border-radius:50%}
+  .qtd output{min-width:28px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+
+  /* Sacola: barra inferior no celular, botão redondo no computador */
+  .abrir-sacola{position:fixed;z-index:30;left:var(--lado);right:var(--lado);bottom:calc(12px + env(safe-area-inset-bottom));height:var(--barra);border-radius:20px;border:0;background:var(--tinta);color:#fff;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;font:600 16px var(--corpo);cursor:pointer;
+    transform:translateY(140%);transition:transform .5s var(--mola);box-shadow:0 18px 40px -18px rgba(43,30,22,.7)}
+  .abrir-sacola.tem{transform:none}
+  .abrir-sacola .cont{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:14px;background:var(--acento);padding:0 8px;font-size:14px}
+  .abrir-sacola .cont.pulo{animation:pulo .45s var(--mola)}
+  @keyframes pulo{50%{transform:scale(1.3)}}
+  @media (min-width:900px){
+    .abrir-sacola{left:auto;right:24px;bottom:24px;width:auto;height:56px;border-radius:999px;padding:0 10px 0 20px}
+  }
+
+  dialog.gaveta{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(440px,100%);max-width:100%;border:0;padding:0;background:var(--cartao);color:var(--tinta)}
+  dialog.gaveta::backdrop{background:rgba(20,12,8,.5)}
+  dialog.gaveta[open]{animation:entra .4s var(--ease)}
+  @keyframes entra{from{transform:translateX(40px);opacity:0}}
+  .gaveta form{display:flex;flex-direction:column;height:100%}
+  .g-topo{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--linha)}
+  .g-topo h2{font-size:26px;margin:0}
+  .fechar{width:44px;height:44px;border-radius:50%;border:1px solid var(--linha);background:none;cursor:pointer;font-size:22px;line-height:1;color:var(--tinta)}
+  .g-corpo{flex:1;overflow:auto;padding:16px 20px;display:grid;gap:18px;align-content:start}
+  .linhas{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+  .linha{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding-bottom:12px;border-bottom:1px dashed var(--linha)}
+  .linha .sub{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+  .vazia{text-align:center;color:var(--suave);padding:24px 8px}
+  .vazia strong{display:block;color:var(--tinta);font-size:18px;margin-bottom:6px}
+  fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+  legend{font-weight:700;margin-bottom:6px}
+  .opcoes{display:flex;flex-wrap:wrap;gap:8px}
+  .opcao{position:relative}
+  .opcao input{position:absolute;opacity:0;inset:0;margin:0}
+  .opcao span{display:inline-flex;min-height:44px;align-items:center;padding:8px 14px;border:1px solid var(--linha);border-radius:12px;cursor:pointer;background:#fff}
+  .opcao input:checked+span{border-color:var(--acento);background:var(--acento-claro);font-weight:600}
+  .opcao input:focus-visible+span{outline:3px solid var(--acento);outline-offset:2px}
+  label.campo{display:grid;gap:4px;font-weight:600;font-size:15px}
+  label.campo input,label.campo textarea{font:16px var(--corpo);padding:10px 12px;min-height:46px;border:1px solid var(--linha);border-radius:12px;background:#fff;color:var(--tinta)}
+  label.campo textarea{min-height:70px;resize:vertical}
+  .erro{color:var(--erro);font-weight:500;font-size:14px}
+  [aria-invalid=true]{border-color:var(--erro)!important}
+  .totais{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+  .totais div{display:flex;justify-content:space-between}
+  .totais .total{font-size:20px;font-weight:700;padding-top:6px;border-top:1px solid var(--linha)}
+  .g-pe{padding:14px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--linha);display:grid;gap:8px}
+  .g-pe small{color:var(--suave);text-align:center}
+
+  /* Monte seu kit (pacote) */
+  .kit{background:var(--tinta);color:#F4EFE9;border-radius:24px;padding:clamp(20px,4vw,40px)}
+  .kit .sobre{color:#C9B7A8}
+  .kit-grade{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));margin:18px 0}
+  .kit-op{position:relative}
+  .kit-op input{position:absolute;opacity:0;inset:0;margin:0}
+  .kit-op span{display:flex;justify-content:space-between;gap:10px;min-height:56px;align-items:center;padding:12px 16px;border:1px solid rgba(244,239,233,.25);border-radius:14px;cursor:pointer}
+  .kit-op input:checked+span{background:#F4EFE9;color:var(--tinta);border-color:#F4EFE9}
+  .kit-op input:disabled+span{opacity:.4;cursor:not-allowed}
+  .kit-op input:focus-visible+span{outline:3px solid #F3DCD3;outline-offset:2px}
+  .kit-pe{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .kit-pe .btn--wa{width:auto}
+  .kit-total{font-size:20px;font-variant-numeric:tabular-nums}
+  footer{padding:28px 0 40px;color:var(--suave);font-size:14px;border-top:1px solid var(--linha)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="sobre">Padaria Exemplo · pedidos para hoje</p>
+    <h1>Escolha, some e mande o pedido pronto.</h1>
+    <p class="lead">A sacola fica guardada neste aparelho e vira uma mensagem de WhatsApp com itens, entrega e pagamento. O site não cobra nada: o pagamento é combinado na conversa.</p>
+  </div>
+</header>
+
+<main>
+  <section id="cardapio" aria-labelledby="t-cardapio">
+    <div class="wrap">
+      <h2 id="t-cardapio">Cardápio</h2>
+      <div class="chips" role="group" aria-label="Filtrar por categoria" id="chips"></div>
+      <div class="grade" id="grade"></div>
+      <p class="sr" id="aviso" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="kit" aria-labelledby="t-kit">
+    <div class="wrap">
+      <div class="kit">
+        <p class="sobre">Monte seu kit</p>
+        <h2 id="t-kit">Café da manhã para presente: escolha até 3</h2>
+        <p>Valor "a partir de": a confirmação vem no WhatsApp com a data da entrega.</p>
+        <div class="kit-grade" id="kit-grade" role="group" aria-describedby="kit-status"></div>
+        <div class="kit-pe">
+          <p class="kit-total" id="kit-status" aria-live="polite"></p>
+          <a class="btn btn--wa" id="wa-kit" href="#">Pedir este kit</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Exemplo da skill <strong>pedido-com-sacola</strong>. Produtos e preços ilustrativos. Licença MIT.</div></footer>
+
+<button class="abrir-sacola" id="abrir-sacola" type="button" aria-haspopup="dialog">
+  <span>Ver sacola <span class="cont" id="cont">0</span></span><span id="barra-total"></span>
+</button>
+
+<dialog class="gaveta" id="gaveta" aria-labelledby="t-sacola">
+  <form method="dialog" id="form-sacola" novalidate>
+    <div class="g-topo"><h2 id="t-sacola">Sua sacola</h2><button class="fechar" value="fechar" aria-label="Fechar sacola">×</button></div>
+    <div class="g-corpo">
+      <ul class="linhas" id="linhas"></ul>
+      <div id="campos">
+        <fieldset>
+          <legend>Como quer receber?</legend>
+          <div class="opcoes">
+            <label class="opcao"><input type="radio" name="modo" value="entrega" checked><span id="rot-entrega">Entrega</span></label>
+            <label class="opcao"><input type="radio" name="modo" value="retirada"><span>Retirar na loja</span></label>
+          </div>
+        </fieldset>
+        <label class="campo" id="bloco-endereco" style="margin-top:14px">Endereço de entrega
+          <input id="endereco" name="endereco" autocomplete="street-address" placeholder="Rua, número, bairro" aria-describedby="erro-endereco">
+          <span class="erro" id="erro-endereco"></span>
+        </label>
+        <fieldset style="margin-top:14px">
+          <legend>Pagamento (na entrega ou por Pix depois da confirmação)</legend>
+          <div class="opcoes">
+            <label class="opcao"><input type="radio" name="pag" value="Pix" checked><span>Pix</span></label>
+            <label class="opcao"><input type="radio" name="pag" value="Cartão na entrega"><span>Cartão</span></label>
+            <label class="opcao"><input type="radio" name="pag" value="Dinheiro"><span>Dinheiro</span></label>
+          </div>
+        </fieldset>
+        <label class="campo" id="bloco-troco" style="margin-top:14px" hidden>Troco para quanto?
+          <input id="troco" name="troco" inputmode="decimal" placeholder="Ex.: 100">
+        </label>
+        <label class="campo" style="margin-top:14px">Observação (opcional)
+          <textarea id="obs" name="obs" maxlength="200" placeholder="Ex.: tocar o interfone 12"></textarea>
+        </label>
+      </div>
+      <div class="totais" id="totais"></div>
+    </div>
+    <div class="g-pe">
+      <a class="btn btn--wa" id="wa-pedido" href="#">Enviar pedido pelo WhatsApp</a>
+      <small>Nada é cobrado aqui. A loja confirma o pedido e o pagamento na conversa.</small>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ===== Dados do cliente ===== */
+const DADOS = {
+  negocio: "Padaria Exemplo",
+  whatsapp: "+55 (00) 00000-0000",           // EXEMPLO FICTÍCIO (DDD 00). TROCAR.
+  entrega: { taxaCentavos: 600, tempo: "30–45 min", minimoCentavos: 0 },
+  chaveSacola: "sacola:padaria-exemplo:v1",   // mude o v1 quando o cardápio mudar de estrutura
+  validadeHoras: 24,
+  categorias: ["Pães", "Doces", "Bebidas"],
+  produtos: [
+    { id: "p1", cat: "Pães", nome: "Pão de fermentação natural", desc: "Casca crocante, 800 g.", centavos: 1800, cor: "#C9A27C" },
+    { id: "p2", cat: "Pães", nome: "Baguete", desc: "Assada a cada 2 horas.", centavos: 900, cor: "#D8B58C" },
+    { id: "p3", cat: "Doces", nome: "Bolo de cenoura", desc: "Com calda de chocolate, inteiro.", centavos: 4200, cor: "#D98C4A" },
+    { id: "p4", cat: "Doces", nome: "Caixa de biscoitos", desc: "12 unidades sortidas.", centavos: 2490, cor: "#E2C39A" },
+    { id: "p5", cat: "Bebidas", nome: "Café coado 1 L", desc: "Garrafa térmica retornável.", centavos: 1500, cor: "#6E4B35" },
+    { id: "p6", cat: "Bebidas", nome: "Suco de laranja 1 L", desc: "Espremido na hora.", centavos: 1400, cor: "#E9A53A" }
+  ],
+  kit: { limite: 3, opcoes: [
+    { id: "k1", nome: "Cesta de pães", centavos: 3500 },
+    { id: "k2", nome: "Bolo inteiro", centavos: 4200 },
+    { id: "k3", nome: "Frutas da estação", centavos: 2800 },
+    { id: "k4", nome: "Café especial 250 g", centavos: 3900 },
+    { id: "k5", nome: "Geleias artesanais", centavos: 2600 }
+  ]}
+};
+
+/* ===== Utilidades (dinheiro sempre em centavos inteiros) ===== */
+const numeroWa = (b) => { let d = String(b || "").replace(/\D/g, ""); if (d.length === 10 || d.length === 11) d = "55" + d; return /^55\d{10,11}$/.test(d) ? d : ""; };
+const linkWa = (t) => { const n = numeroWa(DADOS.whatsapp); const q = encodeURIComponent(t); return n ? `https://wa.me/${n}?text=${q}` : `https://api.whatsapp.com/send?text=${q}`; };
+const dinheiro = (c) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }).replace(/\u00a0/g, " ");
+const porId = Object.fromEntries(DADOS.produtos.map((p) => [p.id, p]));
+const $ = (id) => document.getElementById(id);
+
+/* ===== Estado e armazenamento ===== */
+let itens = {};                                    // { id: quantidade }
+function carregar() {
+  try {
+    const bruto = JSON.parse(localStorage.getItem(DADOS.chaveSacola) || "null");
+    if (!bruto || Date.now() - bruto.em > DADOS.validadeHoras * 36e5) return {};
+    const limpo = {};                              // descarta itens que saíram do cardápio
+    for (const [id, q] of Object.entries(bruto.itens || {})) if (porId[id] && q > 0) limpo[id] = Math.min(99, q | 0);
+    return limpo;
+  } catch (e) { return {}; }                       // navegação privada / JSON corrompido
+}
+function salvar() { try { localStorage.setItem(DADOS.chaveSacola, JSON.stringify({ em: Date.now(), itens })); } catch (e) {} }
+function mudar(id, delta) {
+  const q = Math.max(0, Math.min(99, (itens[id] || 0) + delta));
+  if (q) itens[id] = q; else delete itens[id];
+  salvar(); desenhar();
+  const p = porId[id];
+  $("aviso").textContent = q ? `${p.nome}: ${q} na sacola.` : `${p.nome} saiu da sacola.`;
+  $("cont").classList.remove("pulo"); void $("cont").offsetWidth; $("cont").classList.add("pulo");
+}
+// Outra aba mexeu na sacola: acompanha sem recarregar.
+addEventListener("storage", (e) => { if (e.key === DADOS.chaveSacola) { itens = carregar(); desenhar(); } });
+
+/* ===== Cardápio ===== */
+let filtro = "Todos";
+["Todos", ...DADOS.categorias].forEach((c) => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = c; b.setAttribute("aria-pressed", String(c === filtro));
+  b.onclick = () => { filtro = c; document.querySelectorAll("#chips button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); desenharCardapio(); };
+  $("chips").append(b);
+});
+function controleQtd(p) {
+  const q = itens[p.id] || 0;
+  if (!q) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn btn--por"; b.textContent = "Pôr na sacola";
+    b.setAttribute("aria-label", `Pôr ${p.nome} na sacola`); b.onclick = () => { mudar(p.id, 1); focarQtd(p.id); };
+    return b;
+  }
+  const w = document.createElement("div"); w.className = "qtd"; w.dataset.id = p.id;
+  const menos = document.createElement("button"); menos.type = "button"; menos.textContent = "−"; menos.setAttribute("aria-label", `Tirar um ${p.nome}`); menos.onclick = () => { mudar(p.id, -1); focarQtd(p.id); };
+  const out = document.createElement("output"); out.textContent = q; out.setAttribute("aria-label", `${q} na sacola`);
+  const mais = document.createElement("button"); mais.type = "button"; mais.textContent = "+"; mais.setAttribute("aria-label", `Pôr mais um ${p.nome}`); mais.onclick = () => { mudar(p.id, 1); focarQtd(p.id, true); };
+  w.append(menos, out, mais); return w;
+}
+function focarQtd(id, mais) {                       // o foco não se perde quando o botão é trocado
+  const w = document.querySelector(`#grade [data-prod="${id}"] .rodape`);
+  const alvo = w && (w.querySelector(mais ? ".qtd button:last-child" : ".qtd button") || w.querySelector("button"));
+  if (alvo) alvo.focus();
+}
+function desenharCardapio() {
+  $("grade").replaceChildren(...DADOS.produtos.filter((p) => filtro === "Todos" || p.cat === filtro).map((p) => {
+    const a = document.createElement("article"); a.className = "prod"; a.dataset.prod = p.id;
+    a.innerHTML = `<div class="foto" role="img" style="--c:${p.cor}"></div><div class="corpo"><h3></h3><p class="desc"></p><div class="rodape"><span class="preco"></span></div></div>`;
+    a.querySelector(".foto").setAttribute("aria-label", "Foto ilustrativa de " + p.nome);
+    a.querySelector("h3").textContent = p.nome; a.querySelector(".desc").textContent = p.desc;
+    a.querySelector(".preco").textContent = dinheiro(p.centavos);
+    a.querySelector(".rodape").append(controleQtd(p));
+    return a;
+  }));
+}
+
+/* ===== Sacola ===== */
+const modo = () => document.querySelector("input[name=modo]:checked").value;
+const pag = () => document.querySelector("input[name=pag]:checked").value;
+function contas() {
+  const linhas = Object.entries(itens).map(([id, q]) => ({ p: porId[id], q, c: porId[id].centavos * q }));
+  const sub = linhas.reduce((s, l) => s + l.c, 0);
+  const taxa = modo() === "entrega" && linhas.length ? DADOS.entrega.taxaCentavos : 0;
+  return { linhas, sub, taxa, total: sub + taxa, qtd: linhas.reduce((s, l) => s + l.q, 0) };
+}
+function mensagem(k) {
+  const L = [`Olá, ${DADOS.negocio}! Quero fazer um pedido:`, ""];
+  k.linhas.forEach((l) => L.push(`${l.q}x ${l.p.nome} — ${dinheiro(l.c)}`));
+  L.push("", `Subtotal: ${dinheiro(k.sub)}`);
+  if (modo() === "entrega") L.push(`Entrega: ${dinheiro(k.taxa)}`);
+  L.push(`*Total: ${dinheiro(k.total)}*`, "");
+  L.push(modo() === "entrega" ? `Entregar em: ${$("endereco").value.trim() || "(vou mandar o endereço)"}` : "Vou retirar na loja.");
+  let pg = `Pagamento: ${pag()}`;
+  if (pag() === "Dinheiro" && $("troco").value.trim()) pg += ` (troco para R$ ${$("troco").value.trim()})`;
+  L.push(pg);
+  if ($("obs").value.trim()) L.push(`Obs.: ${$("obs").value.trim()}`);
+  L.push("(pedido feito pelo site)");
+  return L.join("\n");
+}
+function desenhar() {
+  const k = contas();
+  $("cont").textContent = k.qtd;
+  $("barra-total").textContent = k.qtd ? dinheiro(k.total) : "";
+  $("abrir-sacola").classList.toggle("tem", k.qtd > 0);
+  $("abrir-sacola").setAttribute("aria-label", `Ver sacola: ${k.qtd} ${k.qtd === 1 ? "item" : "itens"}, ${dinheiro(k.total)}`);
+  $("rot-entrega").textContent = `Entrega (${dinheiro(DADOS.entrega.taxaCentavos)} · ${DADOS.entrega.tempo})`;
+  $("bloco-endereco").hidden = modo() !== "entrega";
+  $("bloco-troco").hidden = pag() !== "Dinheiro";
+  const ul = $("linhas"); ul.replaceChildren();
+  if (!k.linhas.length) {
+    ul.innerHTML = `<li class="vazia"><strong>Sua sacola está vazia</strong>Toque em "Pôr na sacola" no cardápio. Os itens ficam guardados neste aparelho por ${DADOS.validadeHoras} horas.</li>`;
+  } else k.linhas.forEach((l) => {
+    const li = document.createElement("li"); li.className = "linha";
+    li.innerHTML = `<strong></strong><span class="preco"></span><div class="sub"><small></small></div>`;
+    li.querySelector("strong").textContent = l.p.nome; li.querySelector(".preco").textContent = dinheiro(l.c);
+    li.querySelector("small").textContent = dinheiro(l.p.centavos) + " cada";
+    li.querySelector(".sub").append(controleQtd(l.p));
+    li.querySelectorAll(".qtd button").forEach((b) => b.addEventListener("click", () => setTimeout(() => { const x = document.querySelector(`#linhas .qtd[data-id="${l.p.id}"] button`) || $("t-sacola"); x.focus(); })));
+    ul.append(li);
+  });
+  $("campos").hidden = !k.linhas.length;
+  $("totais").innerHTML = k.linhas.length ? `<div><span>Subtotal</span><span>${dinheiro(k.sub)}</span></div>${modo() === "entrega" ? `<div><span>Entrega</span><span>${dinheiro(k.taxa)}</span></div>` : ""}<div class="total"><span>Total</span><span>${dinheiro(k.total)}</span></div>` : "";
+  const wa = $("wa-pedido");
+  wa.hidden = !k.linhas.length;
+  wa.href = linkWa(mensagem(k)); wa.target = "_blank"; wa.rel = "noopener";
+  desenharCardapio();
+}
+$("form-sacola").addEventListener("input", () => {
+  if ($("endereco").value.trim()) { $("endereco").removeAttribute("aria-invalid"); $("erro-endereco").textContent = ""; }
+  desenhar();
+});
+// Validação: entrega sem endereço não sai.
+$("wa-pedido").addEventListener("click", (e) => {
+  if (modo() === "entrega" && !$("endereco").value.trim()) {
+    e.preventDefault();
+    $("endereco").setAttribute("aria-invalid", "true");
+    $("erro-endereco").textContent = "Falta o endereço: escreva rua, número e bairro, ou escolha retirar na loja.";
+    $("endereco").focus();
+  }
+});
+const gaveta = $("gaveta");
+$("abrir-sacola").onclick = () => { gaveta.showModal(); };
+gaveta.addEventListener("click", (e) => { if (e.target === gaveta) gaveta.close(); }); // toque fora fecha
+gaveta.addEventListener("close", () => $("abrir-sacola").focus({ preventScroll: true }));
+
+/* ===== Monte seu kit (até N) ===== */
+const sel = new Set();
+DADOS.kit.opcoes.forEach((o) => {
+  const l = document.createElement("label"); l.className = "kit-op";
+  l.innerHTML = `<input type="checkbox" value="${o.id}"><span><b></b><span></span></span>`;
+  l.querySelector("b").textContent = o.nome; l.querySelector("span span").textContent = dinheiro(o.centavos);
+  $("kit-grade").append(l);
+});
+function desenharKit() {
+  const escolhidos = DADOS.kit.opcoes.filter((o) => sel.has(o.id));
+  const total = escolhidos.reduce((s, o) => s + o.centavos, 0);
+  document.querySelectorAll("#kit-grade input").forEach((i) => { i.disabled = !i.checked && sel.size >= DADOS.kit.limite; });
+  const falta = DADOS.kit.limite - sel.size;
+  $("kit-status").textContent = sel.size
+    ? `${sel.size} de ${DADOS.kit.limite} · a partir de ${dinheiro(total)}${falta ? "" : " · limite atingido"}`
+    : `Escolha até ${DADOS.kit.limite} itens`;
+  const t = escolhidos.length
+    ? `Olá, ${DADOS.negocio}! Montei este kit de café da manhã:\n${escolhidos.map((o) => "• " + o.nome).join("\n")}\nTotal a partir de *${dinheiro(total)}*. Pode confirmar o valor e a data de entrega?\n(vim pelo site)`
+    : `Olá, ${DADOS.negocio}! Quero montar um kit de café da manhã. Quais opções vocês têm?\n(vim pelo site)`;
+  const a = $("wa-kit"); a.href = linkWa(t); a.target = "_blank"; a.rel = "noopener";
+}
+$("kit-grade").addEventListener("change", (e) => { e.target.checked ? sel.add(e.target.value) : sel.delete(e.target.value); desenharKit(); });
+
+itens = carregar();
+desenhar(); desenharKit();
+</script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplo · WhatsApp contextual</title>
+<meta name="description" content="Exemplo da skill whatsapp-contextual: cada ponto de contato monta a sua própria mensagem.">
+<style>
+  :root{
+    --tinta:#14213D; --tinta-2:#4A5672; --papel:#F2F5F9; --cartao:#FFFFFF;
+    --linha:rgba(20,33,61,.12); --acento:#2E5AAC; --wa:#1E7A4F; --wa-escuro:#155C3B;
+    --raio:16px; --max:1080px; --lado:clamp(18px,5vw,48px);
+    --ease:cubic-bezier(.16,1,.3,1);
+    --display: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --texto: "Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important} /* classes com display:flex não podem "desesconder" o que está hidden */
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font:16px/1.6 var(--texto);color:var(--tinta);background:var(--papel)}
+  img,svg{max-width:100%;display:block}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--acento);outline-offset:3px;border-radius:6px}
+  .faixa-exemplo{background:#FFF4D6;color:#5C4300;font-size:14px;text-align:center;padding:8px var(--lado)}
+  .faixa-exemplo code{background:rgba(0,0,0,.06);padding:1px 5px;border-radius:4px}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--lado)}
+  header.hero{padding:clamp(56px,10vw,120px) 0 clamp(48px,8vw,96px);border-bottom:1px solid var(--linha)}
+  .sobre{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--tinta-2);margin:0 0 14px}
+  h1{font:400 clamp(40px,7vw,76px)/1.02 var(--display);letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+  h2{font:400 clamp(30px,4.4vw,46px)/1.08 var(--display);margin:0 0 10px;text-wrap:balance}
+  .lead{font-size:clamp(17px,2vw,20px);color:var(--tinta-2);max-width:56ch;margin:0 0 28px}
+  .botoes{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:999px;border:1px solid transparent;font:600 16px/1.2 var(--texto);text-decoration:none;cursor:pointer;transition:transform .2s var(--ease),background .2s}
+  .btn:active{transform:scale(.97)}
+  .btn--wa{background:var(--wa);color:#fff}
+  .btn--wa:hover{background:var(--wa-escuro)}
+  .btn--linha{border-color:var(--linha);background:var(--cartao)}
+  .btn svg{width:20px;height:20px;flex:none}
+  section{padding:clamp(56px,9vw,104px) 0;border-bottom:1px solid var(--linha)}
+  .grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:28px}
+  .cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:22px;display:flex;flex-direction:column;gap:10px}
+  .cartao h3{margin:0;font:600 19px/1.3 var(--texto)}
+  .cartao p{margin:0;color:var(--tinta-2)}
+  .preco{font-variant-numeric:tabular-nums;color:var(--tinta)!important;font-weight:600}
+  .cartao .btn{margin-top:auto;align-self:flex-start}
+  form.painel{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:clamp(18px,4vw,32px);display:grid;gap:18px;margin-top:28px;max-width:640px}
+  label,legend{font-weight:600;font-size:15px}
+  select,input[type=date],input[type=number]{width:100%;min-height:48px;margin-top:6px;padding:10px 12px;border:1px solid var(--linha);border-radius:12px;font:16px var(--texto);background:#fff;color:var(--tinta)}
+  fieldset{border:0;padding:0;margin:0}
+  .opcoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .chip{position:relative}
+  .chip input{position:absolute;opacity:0;inset:0;margin:0}
+  .chip span{display:inline-flex;min-height:44px;align-items:center;padding:8px 16px;border:1px solid var(--linha);border-radius:999px;background:#fff;cursor:pointer}
+  .chip input:checked+span{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  .chip input:focus-visible+span{outline:3px solid var(--acento);outline-offset:2px}
+  .itens{display:grid;gap:10px}
+  .item{display:grid;grid-template-columns:1fr 112px;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--linha)}
+  .item input{margin-top:0}
+  .previa{font-size:14px;color:var(--tinta-2);background:var(--papel);border-radius:12px;padding:12px 14px;white-space:pre-line;margin:0}
+  .previa b{display:block;color:var(--tinta);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+  .imovel{display:grid;grid-template-columns:minmax(0,1fr);gap:0;overflow:hidden;padding:0;margin-top:28px;max-width:760px}
+  @media (min-width:720px){.imovel{grid-template-columns:1.1fr 1fr}}
+  .imovel .foto{aspect-ratio:4/3;background:linear-gradient(160deg,#C9D6EA,#8EA3C4 60%,#5E7398);position:relative}
+  .imovel .foto svg{position:absolute;inset:auto 8% 0 8%;width:84%;height:auto;color:#F2F5F9;opacity:.9}
+  .imovel .info{padding:22px;display:flex;flex-direction:column;gap:8px}
+  .selo{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:#FFF4D6;color:#5C4300;border-radius:6px;padding:3px 8px;align-self:flex-start}
+  footer{padding:40px 0 calc(110px + env(safe-area-inset-bottom));color:var(--tinta-2);font-size:14px}
+  /* Botão flutuante: some no hero, sobre CTAs/formulários e com o teclado aberto */
+  .wa-flutuante{position:fixed;z-index:40;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;text-decoration:none;color:#fff;
+    opacity:0;pointer-events:none;visibility:hidden;transition:opacity .25s var(--ease),visibility 0s .35s}
+  .wa-flutuante .bolha{width:100%;height:100%;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 12px 28px -10px rgba(21,92,59,.7);transform:translateY(24px) scale(.9);transition:transform .35s var(--ease)}
+  .wa-flutuante.visivel{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .25s var(--ease),visibility 0s}
+  .wa-flutuante.visivel .bolha{transform:none}
+  .wa-flutuante:hover .bolha{background:var(--wa-escuro)}
+  .wa-flutuante svg{width:28px;height:28px}
+  .wa-flutuante .ok{display:none}
+  .wa-flutuante.enviado .ok{display:block}.wa-flutuante.enviado .ic{display:none}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="faixa-exemplo" id="faixa-exemplo" hidden>Número de WhatsApp de exemplo (DDD 00 não existe). Troque <code>DADOS.whatsapp</code> pelo número do cliente.</div>
+
+<header class="hero" id="topo" data-sem-flutuante>
+  <div class="wrap">
+    <p class="sobre">Negócio Exemplo · bairro exemplo</p>
+    <h1>Toda conversa começa pelo que você escolheu.</h1>
+    <p class="lead">Cada botão desta página abre o WhatsApp com uma mensagem diferente, já com o serviço, a data, os itens ou o imóvel que você marcou.</p>
+    <div class="botoes">
+      <a class="btn btn--wa" data-wa-ponto="hero" data-wa="Quero um orçamento. Pode me ajudar?" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+        Pedir orçamento
+      </a>
+      <a class="btn btn--linha" href="#servicos">Ver serviços</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="servicos">
+    <div class="wrap">
+      <p class="sobre">Ponto 1 · serviço</p>
+      <h2>Pergunte direto pelo serviço</h2>
+      <p class="lead">A mensagem leva o nome e o valor de referência, sem o "oi, quanto custa?".</p>
+      <div class="grade" id="lista-servicos"></div>
+    </div>
+  </section>
+
+  <section id="agendar">
+    <div class="wrap">
+      <p class="sobre">Ponto 2 · data</p>
+      <h2>Escolha o dia antes de chamar</h2>
+      <form class="painel" id="form-agenda" novalidate>
+        <label for="ag-servico">Serviço
+          <select id="ag-servico"></select>
+        </label>
+        <label for="ag-data">Dia
+          <input type="date" id="ag-data">
+        </label>
+        <fieldset>
+          <legend>Período</legend>
+          <div class="opcoes">
+            <label class="chip"><input type="radio" name="periodo" value="de manhã" checked><span>Manhã</span></label>
+            <label class="chip"><input type="radio" name="periodo" value="à tarde"><span>Tarde</span></label>
+            <label class="chip"><input type="radio" name="periodo" value="no fim do dia"><span>Fim do dia</span></label>
+          </div>
+        </fieldset>
+        <p class="previa" id="previa-agenda" aria-live="polite"></p>
+        <a class="btn btn--wa" id="wa-agenda" data-wa-ponto="agenda" href="#">Pedir esse horário</a>
+      </form>
+    </div>
+  </section>
+
+  <section id="itens">
+    <div class="wrap">
+      <p class="sobre">Ponto 3 · itens</p>
+      <h2>Monte a lista e mande pronta</h2>
+      <form class="painel" id="form-itens" novalidate>
+        <div class="itens" id="lista-itens"></div>
+        <p class="previa" id="previa-itens" aria-live="polite"></p>
+        <a class="btn btn--wa" id="wa-itens" data-wa-ponto="itens" href="#">Enviar a lista</a>
+      </form>
+    </div>
+  </section>
+
+  <section id="imovel">
+    <div class="wrap">
+      <p class="sobre">Ponto 4 · imóvel</p>
+      <h2>Quer visitar? A mensagem já diz qual.</h2>
+      <article class="cartao imovel" id="cartao-imovel"></article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Página de exemplo da skill <strong>whatsapp-contextual</strong>. Nomes, valores e imóvel são ilustrativos. Licença MIT.</p>
+  </div>
+</footer>
+
+<a class="wa-flutuante" id="wa-flutuante" data-wa-ponto="flutuante" data-wa="Vim pelo site e queria tirar uma dúvida." href="#" aria-label="Conversar no WhatsApp">
+  <span class="bolha"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
+  <svg class="ok" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+</a>
+<p class="sr" id="aviso-wa" aria-live="polite"></p>
+
+<script>
+/* ===== Dados do cliente (o único bloco que muda de um site para outro) ===== */
+const DADOS = {
+  negocio: "Negócio Exemplo",
+  // EXEMPLO FICTÍCIO: DDD 00 não existe. TROCAR pelo número do cliente (com DDI e DDD).
+  whatsapp: "+55 (00) 00000-0000",
+  saudacao: "Olá, Negócio Exemplo!",
+  assinatura: "(vim pelo site)",
+  servicos: [
+    { id: "s1", nome: "Visita técnica", desc: "Avaliação no local e orçamento por escrito.", apartir: 120 },
+    { id: "s2", nome: "Serviço completo", desc: "Execução com material incluso e garantia.", apartir: 480 },
+    { id: "s3", nome: "Manutenção", desc: "Revisão periódica com relatório por foto.", apartir: 90 }
+  ],
+  itens: [
+    { id: "i1", nome: "Item A", unidade: "un." },
+    { id: "i2", nome: "Item B", unidade: "un." },
+    { id: "i3", nome: "Item C", unidade: "cx." }
+  ],
+  imovel: { codigo: "EX-102", tipo: "Apartamento", quartos: 2, bairro: "Bairro Exemplo", preco: 420000, ilustrativo: true }
+};
+
+/* ===== Núcleo: número, link e mensagem ===== */
+const NUMERO_EXEMPLO = "5500000000000";
+function numeroWa(bruto) {
+  let d = String(bruto || "").replace(/\D/g, "");
+  if (d.length === 10 || d.length === 11) d = "55" + d;          // faltou o DDI do Brasil
+  return /^55\d{10,11}$/.test(d) ? d : "";                        // inválido → sem número
+}
+function linkWa(texto) {
+  const n = numeroWa(DADOS.whatsapp);
+  const t = encodeURIComponent(texto);
+  // Sem número válido, o WhatsApp abre pedindo o contato, nunca um número inventado.
+  return n ? `https://wa.me/${n}?text=${t}` : `https://api.whatsapp.com/send?text=${t}`;
+}
+function mensagem(corpo) {
+  return [DADOS.saudacao, corpo, DADOS.assinatura].filter(Boolean).join("\n");
+}
+// toLocaleString põe espaço não separável (U+00A0) depois de "R$"; na mensagem, espaço comum.
+const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).replace(/\u00a0/g, " ");
+function dataLonga(iso) {                                         // "2026-12-19" → "sexta-feira, 19/12"
+  if (!iso) return "";
+  const [a, m, d] = iso.split("-").map(Number);
+  const dt = new Date(a, m - 1, d, 12);                           // meio-dia local: nunca troca o dia
+  return dt.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" });
+}
+function marcar(el, texto) { el.href = linkWa(mensagem(texto)); el.target = "_blank"; el.rel = "noopener"; el.dataset.msg = texto; }
+
+/* ===== Pontos declarativos: qualquer <a data-wa="..."> ===== */
+document.querySelectorAll("a[data-wa]").forEach((a) => marcar(a, a.dataset.wa));
+
+/* Ponto 1: serviços */
+const listaS = document.getElementById("lista-servicos");
+DADOS.servicos.forEach((s) => {
+  const art = document.createElement("article");
+  art.className = "cartao";
+  art.innerHTML = `<h3></h3><p></p><p class="preco"></p><a class="btn btn--wa" data-wa-ponto="servico" href="#">Perguntar sobre este</a>`;
+  art.querySelector("h3").textContent = s.nome;
+  art.querySelectorAll("p")[0].textContent = s.desc;
+  art.querySelector(".preco").textContent = "a partir de " + brl(s.apartir);
+  marcar(art.querySelector("a"), `Tenho interesse em *${s.nome}* (a partir de ${brl(s.apartir)}). Como funciona e qual o próximo horário livre?`);
+  listaS.append(art);
+});
+
+/* Ponto 2: agenda */
+const agServ = document.getElementById("ag-servico"), agData = document.getElementById("ag-data");
+DADOS.servicos.forEach((s) => agServ.add(new Option(s.nome, s.id)));
+const hoje = new Date(); agData.min = new Date(hoje.getTime() - hoje.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+function atualizarAgenda() {
+  const s = DADOS.servicos.find((x) => x.id === agServ.value);
+  const per = document.querySelector("input[name=periodo]:checked").value;
+  const quando = agData.value ? `para ${dataLonga(agData.value)}, ${per}` : `${per}, no próximo dia livre`;
+  const texto = `Quero agendar *${s.nome}* ${quando}. Tem horário?`;
+  marcar(document.getElementById("wa-agenda"), texto);
+  document.getElementById("previa-agenda").innerHTML = "<b>Mensagem</b>";
+  document.getElementById("previa-agenda").append(texto.replace(/\*/g, ""));
+}
+document.getElementById("form-agenda").addEventListener("input", atualizarAgenda);
+atualizarAgenda();
+
+/* Ponto 3: itens */
+const listaI = document.getElementById("lista-itens");
+DADOS.itens.forEach((i) => {
+  const row = document.createElement("label");
+  row.className = "item"; row.htmlFor = "q-" + i.id;
+  row.innerHTML = `<span></span><input type="number" min="0" max="99" step="1" value="0" inputmode="numeric" id="q-${i.id}" data-id="${i.id}">`;
+  row.querySelector("span").textContent = `${i.nome} (${i.unidade})`;
+  listaI.append(row);
+});
+function atualizarItens() {
+  const linhas = DADOS.itens.map((i) => {
+    const q = Math.max(0, Math.min(99, parseInt(document.getElementById("q-" + i.id).value, 10) || 0));
+    return q ? `• ${q} ${i.unidade} ${i.nome}` : "";
+  }).filter(Boolean);
+  const texto = linhas.length
+    ? `Quero fazer este pedido:\n${linhas.join("\n")}\nConsegue confirmar disponibilidade e valor?`
+    : `Quero montar um pedido. Pode me mandar a lista de itens disponíveis?`;
+  marcar(document.getElementById("wa-itens"), texto);
+  const p = document.getElementById("previa-itens"); p.innerHTML = "<b>Mensagem</b>"; p.append(texto);
+}
+document.getElementById("form-itens").addEventListener("input", atualizarItens);
+atualizarItens();
+
+/* Ponto 4: imóvel */
+(function () {
+  const im = DADOS.imovel, c = document.getElementById("cartao-imovel");
+  c.innerHTML = `<div class="foto" role="img" aria-label="Ilustração de fachada"><svg viewBox="0 0 200 120" fill="currentColor" aria-hidden="true"><path d="M20 120V50l50-30 50 30v70H90V84H50v36zM130 120V64h50v56z"/></svg></div>
+    <div class="info"><span class="selo">Imóvel ilustrativo</span><h3></h3><p></p><p class="preco"></p><a class="btn btn--wa" data-wa-ponto="imovel" href="#">Quero visitar</a></div>`;
+  c.querySelector("h3").textContent = `${im.tipo} · ${im.quartos} quartos`;
+  c.querySelector(".info p").textContent = `${im.bairro} · código ${im.codigo}`;
+  c.querySelector(".preco").textContent = brl(im.preco);
+  marcar(c.querySelector("a"), `Quero visitar o imóvel *${im.codigo}* (${im.tipo.toLowerCase()}, ${im.quartos} quartos, ${im.bairro}, ${brl(im.preco)}). Quais dias têm visita?`);
+})();
+
+/* Feedback e medição de cada clique */
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[href*='wa.me'],a[href*='api.whatsapp.com']");
+  if (!a) return;
+  (window.dataLayer = window.dataLayer || []).push({ event: "whatsapp_clique", ponto: a.dataset.waPonto || "sem-nome" });
+  document.getElementById("aviso-wa").textContent = "Abrindo o WhatsApp com a mensagem pronta.";
+  if (a.id === "wa-flutuante") { a.classList.add("enviado"); setTimeout(() => a.classList.remove("enviado"), 1800); }
+});
+
+/* Aviso visível enquanto o número for o de exemplo */
+if (numeroWa(DADOS.whatsapp) === NUMERO_EXEMPLO) document.getElementById("faixa-exemplo").hidden = false;
+
+/* ===== Botão flutuante que não cobre conteúdo ===== */
+(function () {
+  const bt = document.getElementById("wa-flutuante");
+  const INTERATIVO = "a,button,input,select,textarea,label,summary,[data-nao-cobrir]";
+  const zonas = new Set();                                        // seções com CTA próprio visíveis
+  let tecladoAberto = false, pedido = 0;
+
+  const io = new IntersectionObserver((ents) => {
+    ents.forEach((e) => e.isIntersecting ? zonas.add(e.target) : zonas.delete(e.target));
+    agendar();
+  }, { threshold: 0.15 });
+  document.querySelectorAll("[data-sem-flutuante]").forEach((el) => io.observe(el));
+
+  function colide() {                                             // há algo clicável embaixo do botão?
+    const r = bt.getBoundingClientRect();                         // o <a> não tem transform: posição estável
+    const f = 10;                                                 // folga em volta do botão
+    const caixa = { l: r.left - f, t: r.top - f, rr: r.right + f, b: r.bottom + f };
+    for (const el of document.querySelectorAll(INTERATIVO)) {
+      if (el === bt || bt.contains(el)) continue;
+      const e = el.getBoundingClientRect();
+      if (!e.width || !e.height || e.bottom < caixa.t || e.top > caixa.b) continue;
+      if (e.left < caixa.rr && e.right > caixa.l) return true;
+    }
+    return false;
+  }
+  function decidir() {
+    pedido = 0;
+    const mostrar = zonas.size === 0 && !tecladoAberto && !document.querySelector("dialog[open]") && !colide();
+    bt.classList.toggle("visivel", mostrar);
+  }
+  function agendar() { if (!pedido) pedido = requestAnimationFrame(decidir); }
+  addEventListener("scroll", agendar, { passive: true });
+  addEventListener("resize", agendar);
+  // Teclado virtual: em telas de toque, um campo em foco esconde o botão.
+  const toque = matchMedia("(pointer:coarse)");
+  document.addEventListener("focusin", (e) => { if (toque.matches && e.target.matches("input,select,textarea")) { tecladoAberto = true; agendar(); } });
+  document.addEventListener("focusout", () => { tecladoAberto = false; agendar(); });
+  agendar();
+})();
+</script>
+</body>
+</html>

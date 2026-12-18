@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>particulas-de-foto · exemplo</title>
+<style>
+  :root { --fundo: #14131A; --papel: #F1EFF4; --tinta-2: #A7A3B3; --acento: #E9A26B; --lado: max(20px, calc((100vw - 1180px) / 2 + 24px));
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--fundo); color: var(--papel); line-height: 1.6; }
+  h1, h2 { font-weight: 300; letter-spacing: -.02em; line-height: 1.04; margin: 0 0 .4em; }
+  .sobre { font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--acento); margin: 0 0 14px; }
+  .intro, .fim { padding: 16vh var(--lado); }
+  .intro h1 { font-size: clamp(40px, 7vw, 96px); max-width: 13ch; }
+  .intro p, .fim p { max-width: 54ch; color: var(--tinta-2); }
+
+  .po { position: relative; height: 300vh; }
+  .palco { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+  .palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .legenda { position: absolute; left: var(--lado); bottom: 9vh; max-width: min(34ch, calc(100vw - 2 * var(--lado))); pointer-events: none; }
+  .legenda h2 { font-size: clamp(28px, 4vw, 48px); }
+  .legenda p { margin: 0; color: var(--tinta-2); }
+  .aviso { position: absolute; right: 16px; bottom: 14px; margin: 0; font-size: 12px; color: var(--tinta-2); }
+
+  .calmo .po { height: auto; }
+  .calmo .palco { position: relative; height: 80vh; min-height: 440px; }
+</style>
+</head>
+<body>
+<header class="intro">
+  <p class="sobre">Exemplo · canvas 2D</p>
+  <h1>A foto vira pó e volta.</h1>
+  <p>Cada ponto guarda a cor e o lugar de um pixel da imagem. A rolagem espalha os pontos e depois os traz de volta. Com o mouse, eles fogem do cursor.</p>
+</header>
+
+<section class="po" id="po" aria-label="A imagem se desfaz em pontos e se refaz">
+  <div class="palco">
+    <canvas id="tela" role="img" aria-label="Vaso de cerâmica com um galho, contra um sol poente (ilustração)"></canvas>
+    <div class="legenda"><p class="sobre" id="fase">Inteira</p><h2>Feita de pontos.</h2><p>Role para desfazer e refazer a imagem.</p></div>
+    <p class="aviso">Imagem ilustrativa</p>
+  </div>
+</section>
+
+<section class="fim">
+  <p class="sobre">Fim</p>
+  <h2>Com movimento reduzido, a imagem fica inteira e parada.</h2>
+</section>
+
+<script>
+(() => {
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches || new URLSearchParams(location.search).has("parado");
+  document.documentElement.classList.toggle("calmo", calmo);
+  const limitar = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const suave = (x) => x * x * (3 - 2 * x);
+  const sec = document.getElementById("po"), tela = document.getElementById("tela"), ctx = tela.getContext("2d");
+  const rotFase = document.getElementById("fase");
+
+  /* 1) A "foto" (num site real: new Image(); img.src = "vaso.webp"; await img.decode()) */
+  function foto(w, h) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
+    const s = g.createRadialGradient(w * .62, h * .42, 0, w * .62, h * .42, w * .32);
+    s.addColorStop(0, "#FFD9A8"); s.addColorStop(.55, "#E9A26B"); s.addColorStop(1, "rgba(233,162,107,0)");
+    g.fillStyle = s; g.beginPath(); g.arc(w * .62, h * .42, w * .32, 0, 7); g.fill();
+    // vaso
+    const v = g.createLinearGradient(w * .32, 0, w * .62, 0); v.addColorStop(0, "#5B6F8C"); v.addColorStop(.5, "#9DB2CF"); v.addColorStop(1, "#3E4D66");
+    g.fillStyle = v; g.beginPath();
+    g.moveTo(w * .42, h * .44); g.bezierCurveTo(w * .30, h * .56, w * .30, h * .86, w * .47, h * .92);
+    g.lineTo(w * .53, h * .92); g.bezierCurveTo(w * .70, h * .86, w * .70, h * .56, w * .58, h * .44); g.closePath(); g.fill();
+    g.fillStyle = "#2E3A4E"; g.fillRect(w * .41, h * .41, w * .18, h * .035);
+    // galho com folhas
+    g.strokeStyle = "#3B2E2A"; g.lineWidth = w * .008; g.lineCap = "round";
+    g.beginPath(); g.moveTo(w * .5, h * .42); g.bezierCurveTo(w * .52, h * .3, w * .46, h * .2, w * .54, h * .1); g.stroke();
+    g.fillStyle = "#6E9B6A";
+    for (const [x, y, r] of [[.48, .3, -.6], [.53, .24, .5], [.47, .18, -.5], [.55, .13, .7]]) { g.save(); g.translate(w * x, h * y); g.rotate(r); g.beginPath(); g.ellipse(0, 0, w * .045, w * .016, 0, 0, 7); g.fill(); g.restore(); }
+    return c;
+  }
+
+  /* 2) Amostragem: um ponto a cada "passo" pixels opacos */
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  let cw, ch, img, pts = [], N = 0, hx, hy, sx, sy, px, py, cor, atraso, buf, buf32, imgData;
+  function preparar() {
+    cw = Math.round(tela.clientWidth * dpr); ch = Math.round(tela.clientHeight * dpr);
+    tela.width = cw; tela.height = ch;
+    const lado = Math.min(cw * .9, ch * .86);                                  // imagem "contain"
+    const w = Math.round(lado), h = Math.round(lado), ox = Math.round((cw - w) / 2 + (cw > ch ? cw * .12 : 0)), oy = Math.round((ch - h) / 2);
+    img = { c: foto(w, h), x: ox, y: oy, w, h };
+    const dados = img.c.getContext("2d").getImageData(0, 0, w, h).data;
+    const passo = Math.max(3, Math.round((innerWidth < 700 ? 6 : 4) * dpr));   // menos pontos no celular
+    const lista = [];
+    for (let y = 0; y < h; y += passo) for (let x = 0; x < w; x += passo) {
+      const i = (y * w + x) * 4; if (dados[i + 3] < 128) continue;
+      lista.push([ox + x, oy + y, dados[i], dados[i + 1], dados[i + 2]]);
+    }
+    N = lista.length;
+    hx = new Float32Array(N); hy = new Float32Array(N); sx = new Float32Array(N); sy = new Float32Array(N);
+    px = new Float32Array(N); py = new Float32Array(N); cor = new Uint32Array(N); atraso = new Float32Array(N);
+    const cx = cw / 2, cy = ch / 2, R = Math.hypot(cw, ch) * .55;
+    lista.forEach(([x, y, r, g, b], i) => {
+      hx[i] = px[i] = x; hy[i] = py[i] = y;
+      const a = Math.atan2(y - cy, x - cx) + (Math.random() - .5) * 1.6, d = R * (.35 + Math.random() * .65);
+      sx[i] = cx + Math.cos(a) * d; sy[i] = cy + Math.sin(a) * d * .8;            // destino espalhado
+      cor[i] = (255 << 24) | (b << 16) | (g << 8) | r;                            // ABGR (little-endian)
+      atraso[i] = (x - img.x) / img.w * .45 + Math.random() * .1;                 // desfaz da esquerda para a direita, como areia
+    });
+    imgData = ctx.createImageData(cw, ch); buf32 = new Uint32Array(imgData.data.buffer);
+  }
+
+  /* 3) Desenho: escreve direto num buffer de pixels (rápido para milhares de pontos) */
+  const FUNDO = 0xFF1A1314; // #14131A em ABGR
+  let mx = -1e4, my = -1e4, m = 0, t0 = performance.now();
+  function desenhar(t) {
+    if (m < .02) {                                         // inteira: mostra a própria imagem (nítida)
+      ctx.fillStyle = "#14131A"; ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(img.c, img.x, img.y);
+      return false;
+    }
+    buf32.fill(FUNDO);
+    const tam = Math.max(1, Math.round(1.6 * dpr)), mov = [];
+    let ativo = false;
+    const deriva = (t - t0) / 1600;
+    for (let i = 0; i < N; i++) {
+      const k = suave(limitar((m - atraso[i]) / .45));
+      let tx = hx[i] + (sx[i] - hx[i]) * k + Math.sin(deriva + i) * 6 * k * dpr;
+      let ty = hy[i] + (sy[i] - hy[i]) * k + Math.cos(deriva * .8 + i * .7) * 6 * k * dpr;
+      const dx = tx - mx, dy = ty - my, d2 = dx * dx + dy * dy, raio = 90 * dpr;
+      if (d2 < raio * raio) { const f = (1 - Math.sqrt(d2) / raio) * 40 * dpr; const d = Math.sqrt(d2) || 1; tx += dx / d * f; ty += dy / d * f; }
+      px[i] += (tx - px[i]) * .18; py[i] += (ty - py[i]) * .18;
+      if (Math.abs(tx - px[i]) > .3 || Math.abs(ty - py[i]) > .3) ativo = true;
+      const x0 = px[i] | 0, y0 = py[i] | 0;
+      if (x0 < 0 || y0 < 0 || x0 >= cw - tam || y0 >= ch - tam) continue;
+      for (let yy = 0; yy < tam; yy++) { const o = (y0 + yy) * cw + x0; for (let xx = 0; xx < tam; xx++) buf32[o + xx] = cor[i]; }
+    }
+    ctx.putImageData(imgData, 0, 0);
+    return ativo || m > .05;                               // espalhado: segue derivando
+  }
+
+  /* 4) Rolagem → m (0 inteira, 1 espalhada) e volta */
+  let topo = 0, alt = 0, visivel = true, rodando = false;
+  const medir = () => { const r = sec.getBoundingClientRect(); topo = r.top + scrollY; alt = r.height; };
+  function alvoM() {
+    const p = limitar((scrollY - topo) / Math.max(1, alt - innerHeight));
+    return p < .5 ? suave(limitar((p - .08) / .37)) : suave(limitar((.92 - p) / .37));   // desfaz até 45%, refaz até 92%
+  }
+  function laco(t) {
+    rodando = false; if (!visivel) return;
+    const alvo = alvoM(); m += (alvo - m) * .12;
+    rotFase.textContent = m < .02 ? "Inteira" : m > .9 ? "Pontos" : "Em movimento";
+    if (desenhar(t) || Math.abs(alvo - m) > .001) pedir();
+  }
+  const pedir = () => { if (!rodando) { rodando = true; requestAnimationFrame(laco); } };
+
+  preparar(); medir();
+  if (calmo) { m = 0; desenhar(0); return; }
+  desenhar(0);
+  addEventListener("scroll", pedir, { passive: true });
+  let to; addEventListener("resize", () => { clearTimeout(to); to = setTimeout(() => { preparar(); medir(); pedir(); }, 150); });
+  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) pedir(); }).observe(sec);
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    tela.addEventListener("pointermove", (e) => { const r = tela.getBoundingClientRect(); mx = (e.clientX - r.left) * dpr; my = (e.clientY - r.top) * dpr; pedir(); });
+    tela.addEventListener("pointerleave", () => { mx = my = -1e4; pedir(); });
+  }
+})();
+</script>
+</body>
+</html>

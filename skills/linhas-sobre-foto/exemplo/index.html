@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linhas-sobre-foto · exemplo</title>
+<style>
+  :root { --papel: #F1F3EF; --tinta: #1E2B2E; --tinta-2: #556366; --sinal: #D9481F; --sinal-claro: #F7C9B6; --fundo-foto: #DCE3DF;
+    --ease: cubic-bezier(.2,.7,.2,1); --ease-lux: cubic-bezier(.77,0,.18,1); --mola: cubic-bezier(.3,1.35,.45,1);
+    --lado: max(20px, calc((100vw - 1180px) / 2 + 24px)); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--papel); color: var(--tinta); line-height: 1.6; }
+  h1, h2, h3 { font-weight: 300; letter-spacing: -.02em; line-height: 1.06; margin: 0 0 .4em; }
+  :focus-visible { outline: 3px solid var(--sinal); outline-offset: 3px; }
+  .sobre { font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: #A8381A; margin: 0 0 14px; }
+  .intro, .fim { padding: 14vh var(--lado); }
+  .intro h1 { font-size: clamp(40px, 6.6vw, 90px); max-width: 14ch; }
+  .intro p { max-width: 54ch; color: var(--tinta-2); }
+
+  /* ================= FOTO + CAMADA DE LINHAS (mesmo viewBox) ================= */
+  .quadro { position: relative; aspect-ratio: 3 / 2; border-radius: 28px; overflow: hidden; background: var(--fundo-foto); }
+  .quadro > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .linhas .ln { fill: none; stroke: var(--sinal); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linecap: round;
+    stroke-dasharray: 1; stroke-dashoffset: 1; }
+  /* transições só depois do 1º quadro (.vivo): a página não "desenha ao contrário" ao abrir */
+  .vivo .linhas .ln { transition: stroke-dashoffset 1.2s var(--ease-lux); }
+  .linhas .tr { stroke-dasharray: none; }
+  .linhas text { font: 500 17px system-ui, sans-serif; fill: var(--sinal); opacity: 0; letter-spacing: .04em; }
+  .vivo .linhas text { transition: opacity .5s .7s; }
+  .linhas circle.pt { fill: var(--sinal); transform-box: fill-box; transform-origin: center; transform: scale(0); }
+  .vivo .linhas circle.pt { transition: transform .6s var(--mola) .9s; }
+  /* etapa N desenha os grupos 1..N */
+  .metodo[data-p="1"] .m1 :is(.ln), .metodo[data-p="2"] :is(.m1,.m2) .ln, .metodo[data-p="3"] :is(.m1,.m2,.m3) .ln, .metodo[data-p="4"] .ln { stroke-dashoffset: 0; }
+  .metodo[data-p="1"] .m1 :is(text), .metodo[data-p="2"] :is(.m1,.m2) text, .metodo[data-p="3"] :is(.m1,.m2,.m3) text, .metodo[data-p="4"] text { opacity: 1; }
+  .metodo[data-p="1"] .m1 .pt, .metodo[data-p="2"] :is(.m1,.m2) .pt, .metodo[data-p="3"] :is(.m1,.m2,.m3) .pt, .metodo[data-p="4"] .pt { transform: scale(1); }
+  .foto { transform: scale(calc(1.06 - var(--p, 1) * .06)); transform-origin: 50% 60%; }   /* a foto "assenta" */
+
+  /* ================= MÉTODO (cena presa) ================= */
+  .metodo { --p: 1; position: relative; height: 340vh; }
+  .metodo__fixo { position: sticky; top: 0; height: 100vh; height: 100dvh; display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; gap: 48px; padding: 0 var(--lado); }
+  .passos { list-style: none; padding: 0; margin: 0; counter-reset: passo; }
+  .passos li { padding: 14px 0 14px 18px; border-left: 2px solid rgba(30,43,46,.15); opacity: .38; transition: opacity .4s, border-color .4s, translate .4s var(--ease); }
+  .passos li.on { opacity: .7; }
+  .passos li.atual { opacity: 1; border-color: var(--sinal); translate: 6px 0; }
+  .passos h3 { font-size: 22px; margin: 0 0 4px; }
+  .passos p { margin: 0; color: var(--tinta-2); font-size: 15px; }
+  .metodo__barra { height: 2px; background: rgba(30,43,46,.15); margin-top: 18px; position: relative; }
+  .metodo__barra::after { content: ""; position: absolute; inset: 0; background: var(--sinal); transform-origin: 0 50%; transform: scaleX(var(--p)); }
+
+  /* ================= MAPA DE PONTOS ================= */
+  .mapa { padding: 14vh var(--lado); display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; align-items: start; }
+  .ponto { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 50%; }
+  .ponto::before { content: ""; position: absolute; inset: 15.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--sinal), 0 0 0 7px rgba(217,72,31,.18); transition: transform .4s var(--mola), background .3s; }
+  .ponto::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 1px solid var(--sinal); animation: onda 2.6s ease-out infinite; animation-delay: calc(var(--i) * .22s); }
+  .ponto[aria-pressed="true"]::before { background: var(--sinal); transform: scale(1.45); box-shadow: 0 0 0 3px #fff, 0 0 0 10px rgba(217,72,31,.3); }
+  .ponto__rot { position: absolute; left: 50%; bottom: 100%; translate: -50% 6px; white-space: nowrap; background: var(--tinta); color: #fff; font-size: 12px; padding: 4px 8px; border-radius: 8px; opacity: 0; transition: opacity .25s, translate .25s; pointer-events: none; }
+  .ponto:is(:hover, :focus-visible, [aria-pressed="true"]) .ponto__rot { opacity: 1; translate: -50% 0; }
+  @keyframes onda { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
+  .mapa .quadro .foto { transition: filter .4s; transform: none; }
+  .mapa .quadro.foco .foto { filter: brightness(.8) saturate(.9); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+  .chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(30,43,46,.3); background: transparent; color: var(--tinta); font: inherit; font-size: 14px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+  .painel { background: #fff; border-radius: 20px; padding: 22px; min-height: 180px; box-shadow: 0 20px 40px -30px rgba(30,43,46,.5); }
+  .painel h3 { font-size: 26px; }
+  .painel.troca > * { animation: troca .45s var(--ease); }
+  @keyframes troca { from { opacity: 0; translate: 0 10px; } }
+  .painel p { color: var(--tinta-2); margin: 0 0 12px; }
+  .painel .dica { font-size: 13px; }
+
+  @media (max-width: 860px) {
+    .metodo { height: 300vh; }
+    .metodo__fixo { grid-template-columns: 1fr; align-content: center; gap: 18px; }
+    .passos li { display: none; border: 0; padding: 0; }
+    .passos li.atual { display: block; translate: none; }
+    .mapa { grid-template-columns: 1fr; }
+  }
+  /* versão parada: sem cena presa, todas as linhas desenhadas, todos os passos visíveis */
+  .calmo .metodo { height: auto; }
+  .calmo .metodo__fixo { position: relative; height: auto; padding: 10vh var(--lado); }
+  .calmo .passos li { display: block; opacity: 1; translate: none; border-color: rgba(30,43,46,.15); padding: 14px 0 14px 18px; }
+  .calmo .ln { transition: none; } .calmo text, .calmo .pt { transition: none; }
+  .calmo .ponto::after { animation: none; opacity: 0; }
+  .calmo .painel.troca > * { animation: none; }
+</style>
+</head>
+<body>
+<header class="intro">
+  <p class="sobre">Exemplo · conteúdo que ensina</p>
+  <h1>A bicicleta certa para o seu corpo.</h1>
+  <p>Linhas finas sobre a foto mostram, uma etapa por vez, o que se mede num ajuste. Depois, pontos clicáveis explicam cada parte.</p>
+</header>
+
+<!-- A foto e as linhas usam o MESMO viewBox (900×600). Num site real, a foto é um <img> com object-fit: cover
+     e o SVG usa preserveAspectRatio="xMidYMid slice" para as linhas casarem com o objeto. -->
+<template id="fotoBike">
+  <svg class="foto" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="900" height="600" fill="#E1E7E3"/><rect y="470" width="900" height="130" fill="#CFD8D3"/>
+    <ellipse cx="450" cy="560" rx="380" ry="16" fill="#1E2B2E" opacity=".12"/>
+    <g fill="none" stroke="#2A3437" stroke-width="16"><circle cx="220" cy="420" r="128"/><circle cx="680" cy="420" r="128"/></g>
+    <g fill="none" stroke="#8C9A98" stroke-width="3"><circle cx="220" cy="420" r="108"/><circle cx="680" cy="420" r="108"/></g>
+    <g stroke="#3F6E8C" stroke-width="13" stroke-linecap="round" fill="none">
+      <path d="M220 420 L430 430 L390 220"/><path d="M220 420 L390 225"/><path d="M430 430 L615 240 L395 236"/><path d="M615 240 L680 420"/>
+    </g>
+    <path d="M615 240 L628 196 L668 190" stroke="#2A3437" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <path d="M352 206 Q392 194 430 204" stroke="#2A3437" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <path d="M390 222 L394 206" stroke="#2A3437" stroke-width="9"/>
+    <g stroke="#2A3437" stroke-width="8" stroke-linecap="round"><path d="M430 430 L478 492"/><path d="M462 492 L500 492"/></g>
+    <circle cx="430" cy="430" r="18" fill="#2A3437"/>
+  </svg>
+</template>
+
+<section class="metodo" id="metodo" data-p="4" aria-label="Método: as quatro medidas do ajuste">
+  <div class="metodo__fixo">
+    <div class="quadro" id="quadroMetodo">
+      <!-- foto entra aqui -->
+      <svg class="linhas" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g class="m1"><path class="ln" pathLength="1" d="M489 492 L398 200"/><circle class="pt" cx="489" cy="492" r="6"/><circle class="pt" cx="398" cy="200" r="6"/><text x="262" y="318">altura do selim</text></g>
+        <g class="m2"><path class="ln" pathLength="1" d="M430 196 L430 560"/><path class="ln" pathLength="1" d="M418 430 L442 430"/><text x="440" y="545">recuo</text></g>
+        <g class="m3"><path class="ln" pathLength="1" d="M398 200 L660 190"/><circle class="pt" cx="660" cy="190" r="6"/><text x="490" y="176">alcance</text></g>
+        <g class="m4"><circle class="ln" pathLength="1" cx="220" cy="420" r="146"/><circle class="ln" pathLength="1" cx="680" cy="420" r="146"/><text x="96" y="262">pneu calibrado</text></g>
+      </svg>
+    </div>
+    <div>
+      <p class="sobre">Método</p>
+      <h2 style="font-size: clamp(28px, 3.6vw, 46px);">Quatro medidas, nesta ordem.</h2>
+      <ol class="passos" id="passos">
+        <li><h3>Altura do selim</h3><p>Com o pedal embaixo, o joelho quase estica: sobra uma leve dobra.</p></li>
+        <li><h3>Recuo</h3><p>Com o pedal na frente, o joelho fica sobre o eixo do pedal.</p></li>
+        <li><h3>Alcance</h3><p>Do selim ao guidão, os braços chegam sem travar os cotovelos.</p></li>
+        <li><h3>Pneus</h3><p>Pressão dentro da faixa escrita na lateral do pneu.</p></li>
+      </ol>
+      <div class="metodo__barra" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<section class="mapa" aria-labelledby="mapaTitulo">
+  <div class="quadro" id="quadroMapa"><!-- foto e pontos entram aqui --></div>
+  <div>
+    <p class="sobre">Toque nas partes</p>
+    <h2 id="mapaTitulo" style="font-size: clamp(28px, 3.6vw, 46px);">O que cada peça faz.</h2>
+    <ul class="chips" id="chips" aria-label="Partes da bicicleta"></ul>
+    <div class="painel" id="painel" aria-live="polite"><h3>Escolha uma parte</h3><p>Toque num ponto da foto ou num dos botões acima.</p></div>
+  </div>
+</section>
+
+<section class="fim"><p class="sobre">Fim</p><h2>Imagem ilustrativa.</h2></section>
+
+<script>
+(() => {
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches || new URLSearchParams(location.search).has("parado");
+  document.documentElement.classList.toggle("calmo", calmo);
+  const limitar = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const tpl = document.getElementById("fotoBike");
+  const quadroM = document.getElementById("quadroMetodo"), quadroP = document.getElementById("quadroMapa");
+  quadroM.prepend(tpl.content.cloneNode(true)); quadroP.prepend(tpl.content.cloneNode(true));
+
+  /* ---------- método: progresso → etapa (data-p), só reescreve quando muda ---------- */
+  const met = document.getElementById("metodo"), passos = [...document.querySelectorAll("#passos li")];
+  const N = passos.length;
+  function etapa(n) {
+    if (met.dataset.p === String(n)) return;
+    met.dataset.p = n;
+    passos.forEach((li, i) => { li.classList.toggle("on", i < n); li.classList.toggle("atual", i === n - 1); li.toggleAttribute("aria-current", i === n - 1); });
+  }
+  if (calmo) { etapa(N); passos.forEach((li) => li.classList.add("on")); }
+  else {
+    etapa(0); passos[0].classList.add("atual");
+    requestAnimationFrame(() => requestAnimationFrame(() => met.classList.add("vivo")));
+    let topo = 0, alt = 0, pedido = false;
+    const medir = () => { const r = met.getBoundingClientRect(); topo = r.top + scrollY; alt = r.height; };
+    const quadro = () => {
+      pedido = false;
+      const p = limitar((scrollY - topo) / Math.max(1, alt - innerHeight));
+      met.style.setProperty("--p", p.toFixed(3));
+      const antes = scrollY + innerHeight * .5 < topo;          // ainda não chegou
+      etapa(antes ? 0 : Math.min(N, 1 + Math.floor(p * (N + .2))));
+      if (met.dataset.p === "0") passos[0].classList.add("atual");
+    };
+    medir(); quadro();
+    addEventListener("scroll", () => { if (!pedido) { pedido = true; requestAnimationFrame(quadro); } }, { passive: true });
+    addEventListener("resize", () => { medir(); quadro(); });
+    new ResizeObserver(() => { medir(); quadro(); }).observe(document.documentElement);
+  }
+
+  /* ---------- mapa de pontos: dados (x, y em % da foto) ---------- */
+  const PONTOS = [
+    { id: "selim",  nome: "Selim",   x: 44.2, y: 33.3, texto: "Sustenta o peso do quadril. A altura certa protege o joelho; a inclinação, a lombar." },
+    { id: "guidao", nome: "Guidão",  x: 74.2, y: 31.7, texto: "Define a postura das costas e dos ombros. Mais alto: passeio; mais baixo: velocidade." },
+    { id: "pedal",  nome: "Pedivela", x: 55.6, y: 82, texto: "O braço que liga o pedal ao eixo. Comprimento errado sobrecarrega o joelho." },
+    { id: "roda",   nome: "Pneu",    x: 89.8, y: 70, texto: "Pressão baixa pesa e fura; alta demais escorrega. A faixa certa vem escrita na lateral." },
+    { id: "quadro", nome: "Quadro",  x: 58, y: 55.8, texto: "O tamanho do quadro vem da altura de quem pedala: é a primeira escolha, antes de qualquer ajuste." },
+  ];
+  const chips = document.getElementById("chips"), painel = document.getElementById("painel");
+  PONTOS.forEach((a, i) => {
+    const b = document.createElement("button");
+    b.className = "ponto"; b.type = "button"; b.dataset.area = a.id; b.setAttribute("aria-pressed", "false");
+    b.style.cssText = `--x:${a.x};--y:${a.y};--i:${i}`;
+    b.innerHTML = `<span class="ponto__rot">${a.nome}</span>`; b.setAttribute("aria-label", a.nome);
+    quadroP.append(b);
+    const li = document.createElement("li");
+    li.innerHTML = `<button class="chip" type="button" data-area="${a.id}" aria-pressed="false">${a.nome}</button>`;
+    chips.append(li);
+  });
+  function area(id, rolarAte) {
+    const a = PONTOS.find((p) => p.id === id); if (!a) return;
+    document.querySelectorAll("[data-area]").forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.area === id)));
+    quadroP.classList.add("foco");
+    painel.classList.remove("troca"); void painel.offsetWidth; painel.classList.add("troca");     // reinicia a animação
+    painel.innerHTML = `<h3>${a.nome}</h3><p>${a.texto}</p><p class="dica">Peça ${PONTOS.indexOf(a) + 1} de ${PONTOS.length}</p>`;
+    if (rolarAte && innerWidth < 860) painel.scrollIntoView({ behavior: calmo ? "auto" : "smooth", block: "nearest" });
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-area]"); if (b) area(b.dataset.area, b.classList.contains("ponto")); });
+})();
+</script>
+</body>
+</html>

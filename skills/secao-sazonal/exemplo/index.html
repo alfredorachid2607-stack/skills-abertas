@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplo · Seção sazonal</title>
+<style>
+  :root{
+    --fundo:#F1F3F6; --tinta:#1C2230; --suave:#5A6275; --linha:rgba(28,34,48,.12);
+    --max:1080px; --lado:clamp(18px,5vw,48px); --ease:cubic-bezier(.16,1,.3,1);
+    --display:"Baskerville","Libre Baskerville","Big Caslon",Georgia,serif;
+    --corpo:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    /* cada campanha troca só estes três */
+    --saz-fundo:#1C2230; --saz-texto:#F5F1EA; --saz-acento:#E2B65B;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important} /* classes com display:flex não podem "desesconder" o que está hidden */
+  body{margin:0;font:16px/1.6 var(--corpo);color:var(--tinta);background:var(--fundo)}
+  :focus-visible{outline:3px solid #3355AA;outline-offset:3px}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--lado)}
+  h1,h2{font-family:var(--display);font-weight:400;margin:0 0 12px;text-wrap:balance}
+  h1{font-size:clamp(34px,6vw,58px);line-height:1.05}
+  h2{font-size:clamp(30px,5vw,50px);line-height:1.05}
+  header{padding:clamp(48px,8vw,96px) 0 40px}
+  header p{color:var(--suave);max-width:60ch}
+  .teste{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;font-size:14px}
+  .teste a{color:var(--tinta);border:1px solid var(--linha);border-radius:999px;padding:8px 12px;min-height:40px;display:inline-flex;align-items:center;text-decoration:none;background:#fff}
+
+  .sazonal{position:relative;overflow:hidden;background:var(--saz-fundo);color:var(--saz-texto);padding:clamp(48px,8vw,96px) 0}
+  .sazonal .wrap{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center;position:relative;z-index:1}
+  @media (min-width:820px){.sazonal .wrap{grid-template-columns:1.2fr .8fr}}
+  .sazonal .sobre{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--saz-acento);margin:0 0 12px}
+  .sazonal p{max-width:52ch;opacity:.92;margin:0 0 20px}
+  .contagem{display:inline-flex;flex-direction:column;gap:2px;border:1px solid color-mix(in srgb,var(--saz-acento) 55%,transparent);border-radius:16px;padding:14px 18px;margin:0 0 22px}
+  .contagem b{font:400 clamp(26px,4vw,36px)/1.1 var(--display);color:var(--saz-acento)}
+  .contagem small{font-variant-numeric:tabular-nums;opacity:.85}
+  .btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:999px;background:var(--saz-acento);color:var(--saz-fundo);font:600 16px var(--corpo);text-decoration:none}
+  .arte{justify-self:center;width:min(300px,70vw);aspect-ratio:1}
+  .arte img{width:100%;height:100%;object-fit:contain}
+  .neve{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 30%,#fff8,transparent),radial-gradient(2px 2px at 70% 10%,#fff6,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff7,transparent),radial-gradient(2px 2px at 85% 55%,#fff5,transparent);background-size:240px 240px;animation:cai 14s linear infinite;opacity:.7}
+  @keyframes cai{to{background-position:0 240px,0 240px,0 240px,0 240px}}
+  .sobrio .neve{display:none}
+  main section.conteudo{padding:64px 0}
+  footer{padding:28px 0 40px;color:var(--suave);font-size:14px;border-top:1px solid var(--linha)}
+  @media (prefers-reduced-motion:reduce){.neve{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>A seção da data liga e desliga sozinha.</h1>
+    <p>Pelo calendário de São Paulo, não pelo relógio do aparelho. Para testar outra data use <code>?data=AAAA-MM-DD</code>; para forçar uma campanha, <code>?sazonal=natal</code>.</p>
+    <nav class="teste" aria-label="Datas de teste">
+      <a href="?data=2026-12-18">18/12</a><a href="?data=2026-12-24">24/12</a><a href="?data=2026-12-25">25/12</a><a href="?data=2027-01-03">03/01</a><a href="?data=2026-11-27">Black Friday</a><a href="?data=2026-05-09">Mães</a><a href="?data=2026-07-10">Julho (nada)</a><a href="?">Hoje</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Começa escondida: sem JS ou fora de época, não aparece e não baixa imagem. -->
+<section class="sazonal" id="sazonal" hidden aria-labelledby="saz-titulo">
+  <div class="neve" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <p class="sobre" id="saz-sobre"></p>
+      <h2 id="saz-titulo"></h2>
+      <p id="saz-texto"></p>
+      <div class="contagem" id="saz-contagem">
+        <b id="saz-dias"></b>
+        <small id="saz-relogio" role="timer" aria-live="off"></small>
+      </div>
+      <div><a class="btn" id="saz-cta" href="#"></a></div>
+    </div>
+    <div class="arte"><img id="saz-img" alt="" width="300" height="300" loading="lazy" decoding="async"></div>
+  </div>
+</section>
+
+<main>
+  <section class="conteudo"><div class="wrap"><h2>Resto do site</h2><p>O conteúdo normal continua igual o ano todo.</p></div></section>
+</main>
+<footer><div class="wrap">Exemplo da skill <strong>secao-sazonal</strong>. Licença MIT.</div></footer>
+
+<script>
+/* ===== Dados do cliente ===== */
+const DADOS = {
+  negocio: "Loja Exemplo",
+  whatsapp: "+55 (00) 00000-0000",         // EXEMPLO FICTÍCIO (DDD 00). TROCAR.
+  sazonal: {
+    ligado: true,                           // false = nenhuma campanha neste cliente
+    tom: "festivo",                         // "sobrio" para saúde, psicologia, advocacia
+    campanhas: ["pascoa", "maes", "namorados", "pais", "criancas", "blackfriday", "natal"]
+  }
+};
+
+/* ===== Calendário (datas fixas e móveis) ===== */
+const FUSO = "America/Sao_Paulo";
+const nEsimoDiaSemana = (ano, mes, diaSemana, n) => {          // ex.: 2º domingo de maio
+  const dia1 = new Date(Date.UTC(ano, mes - 1, 1)).getUTCDay();
+  return [ano, mes, 1 + ((diaSemana - dia1 + 7) % 7) + (n - 1) * 7];
+};
+function pascoa(ano) {                                          // algoritmo de Meeus/Jones/Butcher
+  const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4,
+    f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+    i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+  return [ano, mes, dia];
+}
+const somaDias = ([a, m, d], n) => { const t = new Date(Date.UTC(a, m - 1, d + n)); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; };
+
+/* Cada campanha: quando é (alvo), quantos dias antes liga, quantos depois desliga, textos e cores. */
+const CAMPANHAS = {
+  pascoa:   { nome: "Páscoa", artigo: "a", alvo: (a) => pascoa(a), antes: 21, depois: 0, prioridade: 2,
+              titulo: "Encomendas de Páscoa abertas", texto: "Reserve com antecedência e retire no dia que preferir.", cta: "Quero encomendar para a Páscoa",
+              cores: ["#3B2A20", "#F7EFE6", "#E8A76B"], img: "ovo" },
+  maes:     { nome: "Dia das Mães", artigo: "o", alvo: (a) => nEsimoDiaSemana(a, 5, 0, 2), antes: 18, depois: 0, prioridade: 2,
+              titulo: "Presente pronto para o Dia das Mães", texto: "Embalagem e cartão inclusos. Entregamos até a véspera.", cta: "Quero um presente para o Dia das Mães",
+              cores: ["#4A1F35", "#FBEFF3", "#F0A8C0"], img: "flor" },
+  namorados:{ nome: "Dia dos Namorados", artigo: "o", alvo: (a) => [a, 6, 12], antes: 14, depois: 0, prioridade: 2,
+              titulo: "Para o Dia dos Namorados", texto: "Combinações para dois, com entrega no dia.", cta: "Quero algo para o Dia dos Namorados",
+              cores: ["#4B1218", "#FDEDEE", "#F2777F"], img: "coracao" },
+  pais:     { nome: "Dia dos Pais", artigo: "o", alvo: (a) => nEsimoDiaSemana(a, 8, 0, 2), antes: 18, depois: 0, prioridade: 2,
+              titulo: "Dia dos Pais sem correria", texto: "Escolha agora e receba embalado.", cta: "Quero um presente para o Dia dos Pais",
+              cores: ["#132A3A", "#EEF4F8", "#7FB3D5"], img: "presente" },
+  criancas: { nome: "Dia das Crianças", artigo: "o", alvo: (a) => [a, 10, 12], antes: 14, depois: 0, prioridade: 2,
+              titulo: "Dia das Crianças", texto: "Ideias de presente por idade.", cta: "Quero ideias para o Dia das Crianças",
+              cores: ["#1F2A5A", "#F3F6FF", "#FFC94D"], img: "presente" },
+  blackfriday:{ nome: "Black Friday", artigo: "a", alvo: (a) => somaDias(nEsimoDiaSemana(a, 11, 4, 4), 1), antes: 7, depois: 3, prioridade: 3,
+              titulo: "Black Friday de verdade", texto: "Os descontos valem sobre o preço praticado no mês anterior.", cta: "Quero ver as ofertas da Black Friday",
+              cores: ["#0E0E10", "#F4F4F5", "#F5D547"], img: "etiqueta" },
+  natal:    { nome: "Natal", artigo: "o", alvo: (a) => [a, 12, 25], antes: 40, depois: 12, prioridade: 1,   // 15/11 a 06/01
+              titulo: "Encomendas de Natal", texto: "Ceia, presentes e cestas com entrega até o dia 24.", cta: "Quero encomendar para o Natal",
+              pos: { titulo: "Obrigado por este Natal", texto: "Seguimos atendendo no horário normal. Um ótimo começo de ano!", cta: "Falar com a loja" },
+              cores: ["#14301F", "#F5F1EA", "#E2B65B"], img: "estrela", neve: true }
+};
+// Tom sóbrio (saúde, psicologia, advocacia): sem enfeite, sem oferta, só informação útil.
+const sobrio = (c) => c.nome === "Natal"
+  ? { titulo: "Atendimento de fim de ano", texto: "Confira os horários especiais e agende com antecedência.", cta: "Ver horários de fim de ano" }
+  : { titulo: c.nome, texto: "A semana costuma ter mais procura: agende com antecedência.", cta: "Agendar um horário" };
+
+/* ===== Hoje em São Paulo, independente do fuso do aparelho ===== */
+function hojeSP(agora = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: FUSO, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(agora).map((x) => [x.type, x.value]));
+  return [+p.year, +p.month, +p.day];
+}
+const diaN = ([a, m, d]) => Date.UTC(a, m - 1, d) / 864e5;      // número do dia, sem horas
+const diasEntre = (de, ate) => diaN(ate) - diaN(de);             // diferença de calendário, nunca "0,4 dia"
+function offsetMin(instante) {                                   // "GMT-03:00" → -180
+  const n = new Intl.DateTimeFormat("en-US", { timeZone: FUSO, timeZoneName: "longOffset" }).formatToParts(instante).find((x) => x.type === "timeZoneName").value;
+  const m = n.match(/GMT([+-])(\d{2}):?(\d{2})?/); return m ? (m[1] === "-" ? -1 : 1) * (+m[2] * 60 + +(m[3] || 0)) : 0;
+}
+function meiaNoiteSP([a, m, d]) {                                // o instante em que a data começa em SP
+  let t = Date.UTC(a, m - 1, d) - offsetMin(new Date(Date.UTC(a, m - 1, d))) * 6e4;
+  return t - (offsetMin(new Date(t)) - offsetMin(new Date(Date.UTC(a, m - 1, d)))) * 6e4; // corrige se mudar o horário
+}
+
+/* ===== Qual campanha está ativa? ===== */
+function campanhaAtiva(hoje, lista, forcar) {
+  if (forcar && CAMPANHAS[forcar]) {                             // prévia: a próxima ocorrência, mesmo fora da janela
+    const c = CAMPANHAS[forcar];
+    for (const ano of [hoje[0] - 1, hoje[0], hoje[0] + 1]) {
+      const alvo = c.alvo(ano), dias = diasEntre(hoje, alvo);
+      if (dias >= -c.depois) return { id: forcar, c, alvo, dias };
+    }
+  }
+  const candidatas = [];
+  for (const id of lista) {
+    const c = CAMPANHAS[id]; if (!c) continue;
+    for (const ano of [hoje[0] - 1, hoje[0], hoje[0] + 1]) {     // janelas que cruzam a virada do ano
+      const alvo = c.alvo(ano), dias = diasEntre(hoje, alvo);
+      if (dias <= c.antes && dias >= -c.depois) candidatas.push({ id, c, alvo, dias });
+    }
+  }
+  // Duas ao mesmo tempo (Black Friday dentro do Natal): vence a prioridade, depois a mais próxima.
+  return candidatas.sort((x, y) => y.c.prioridade - x.c.prioridade || Math.abs(x.dias) - Math.abs(y.dias))[0] || null;
+}
+
+/* ===== Textos com singular e plural ===== */
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+function frase(dias, c) {
+  if (dias > 1) return `Faltam ${dias} dias para ${c.artigo} ${c.nome}`;
+  if (dias === 1) return "Falta 1 dia: é amanhã!";
+  if (dias === 0) return "É hoje!";
+  return "";                                                     // depois da data: sem contagem (nunca "falta 0 dia" nem negativo)
+}
+function relogio(ms) {
+  if (ms <= 0) return "";
+  const min = Math.floor(ms / 6e4), d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
+  const partes = [d && plural(d, "dia", "dias"), h && plural(h, "hora", "horas"), (m || (!d && !h)) && plural(m, "minuto", "minutos")].filter(Boolean);
+  return partes.length > 1 ? partes.slice(0, -1).join(", ") + " e " + partes.at(-1) : partes[0];
+}
+
+/* ===== Arte leve em SVG (troque por imagens do cliente; só carregam se a seção ligar) ===== */
+const ARTES = {
+  estrela: '<path d="M50 6l11 30h32L67 55l10 31-27-19-27 19 10-31L7 36h32z"/>',
+  ovo: '<ellipse cx="50" cy="54" rx="30" ry="40"/>', flor: '<circle cx="50" cy="50" r="12"/><circle cx="50" cy="24" r="16"/><circle cx="76" cy="50" r="16"/><circle cx="50" cy="76" r="16"/><circle cx="24" cy="50" r="16"/>',
+  coracao: '<path d="M50 86L14 50a20 20 0 0 1 36-28 20 20 0 0 1 36 28z"/>', presente: '<rect x="14" y="38" width="72" height="50" rx="4"/><rect x="8" y="26" width="84" height="16" rx="3"/>',
+  etiqueta: '<path d="M10 50L50 10h40v40L50 90z"/><circle cx="72" cy="28" r="6" fill="#0000"/>'
+};
+const arteURL = (nome, cor) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="${cor}">${ARTES[nome] || ARTES.presente}</svg>`);
+
+/* ===== WhatsApp ===== */
+const numeroWa = (b) => { let d = String(b || "").replace(/\D/g, ""); if (d.length === 10 || d.length === 11) d = "55" + d; return /^55\d{10,11}$/.test(d) ? d : ""; };
+const linkWa = (t) => { const n = numeroWa(DADOS.whatsapp); const q = encodeURIComponent(`Olá, ${DADOS.negocio}!\n${t}\n(vim pelo site)`); return n ? `https://wa.me/${n}?text=${q}` : `https://api.whatsapp.com/send?text=${q}`; };
+const ddmm = ([, m, d]) => `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`;
+
+/* ===== Montagem ===== */
+function iniciar() {
+  const q = new URLSearchParams(location.search);
+  const simulada = /^\d{4}-\d{2}-\d{2}$/.test(q.get("data") || "") ? q.get("data").split("-").map(Number) : null; // só para teste e vitrine
+  const forcar = q.get("sazonal");
+  const s = DADOS.sazonal, sec = document.getElementById("sazonal");
+  if (q.get("tom") === "sobrio") s.tom = "sobrio";                // só no exemplo, para comparar os tons
+  if (!s.ligado && !forcar) return;
+  const hoje = simulada || hojeSP();
+  const at = campanhaAtiva(hoje, s.campanhas, forcar);
+  if (!at) { sec.hidden = true; return; }
+
+  const { c, alvo, dias } = at;
+  const depois = dias < 0;
+  const txt = s.tom === "sobrio" ? sobrio(c) : depois && c.pos ? c.pos : c;
+  sec.classList.toggle("sobrio", s.tom === "sobrio" || !c.neve);
+  sec.style.setProperty("--saz-fundo", c.cores[0]); sec.style.setProperty("--saz-texto", c.cores[1]); sec.style.setProperty("--saz-acento", c.cores[2]);
+  document.getElementById("saz-sobre").textContent = `${c.nome} · ${ddmm(alvo)}`;
+  document.getElementById("saz-titulo").textContent = txt.titulo;
+  document.getElementById("saz-texto").textContent = txt.texto;
+  const cta = document.getElementById("saz-cta");
+  cta.textContent = txt.cta;
+  cta.href = linkWa(depois ? "Vim pelo site e queria falar com vocês." : `${txt.cta} (${ddmm(alvo)}). Quais as opções e o prazo?`);
+  cta.target = "_blank"; cta.rel = "noopener";
+  const img = document.getElementById("saz-img");
+  img.src = arteURL(c.img, c.cores[2]);                          // a imagem só ganha src aqui
+
+  const caixa = document.getElementById("saz-contagem");
+  const f = frase(dias, c);
+  caixa.hidden = !f;
+  document.getElementById("saz-dias").textContent = f;
+  const rel = document.getElementById("saz-relogio");
+  const tic = () => {
+    if (simulada) { rel.textContent = ""; return; }              // data simulada: só a frase de calendário
+    const r = relogio(meiaNoiteSP(alvo) - Date.now());
+    rel.textContent = r ? `${r} até ${ddmm(alvo)}, horário de Brasília` : "";
+  };
+  tic(); if (dias > 0 && !simulada) setInterval(tic, 30e3);
+  sec.hidden = false;
+}
+iniciar();
+</script>
+</body>
+</html>

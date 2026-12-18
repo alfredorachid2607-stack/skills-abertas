@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplo · Conversa de WhatsApp no scroll</title>
+<style>
+  :root{
+    --noite:#1B1F1D; --texto:#2A2F2C; --suave:#5E6661; --papel:#EDEFEA; --acento:#B4532A;
+    --wa-topo:#0B5C4F; --wa-fundo:#EAE3D8; --wa-eu:#D8F8C8; --wa-ele:#FFFFFF; --wa-lido:#2C9BD6;
+    --max:1120px; --lado:clamp(18px,5vw,48px); --ease:cubic-bezier(.16,1,.3,1);
+    --display:"Rockwell","Roboto Slab","Bookman Old Style",Georgia,serif;
+    --corpo:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important} /* classes com display:flex não podem "desesconder" o que está hidden */
+  body{margin:0;font:16px/1.6 var(--corpo);color:var(--texto);background:var(--papel)}
+  :focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--lado)}
+  .sobre{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--suave);margin:0 0 12px}
+  h1,h2{font-family:var(--display);font-weight:700;letter-spacing:-.01em;text-wrap:balance;margin:0 0 14px}
+  h1{font-size:clamp(36px,6vw,64px);line-height:1.04}
+  h2{font-size:clamp(28px,4vw,44px);line-height:1.08}
+  .intro{padding:clamp(56px,10vw,120px) 0 clamp(40px,6vw,72px)}
+  .intro p{max-width:58ch;color:var(--suave);font-size:18px}
+  .btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:999px;font:600 16px var(--corpo);text-decoration:none;border:1px solid transparent;cursor:pointer}
+  .btn--wa{background:#1E7A4F;color:#fff}
+  .btn--linha{background:transparent;border-color:rgba(42,47,44,.25);color:var(--texto)}
+
+  /* ===== A cena ===== */
+  .conversa{--n:6;position:relative;height:calc(100dvh + var(--n) * 42dvh)}
+  .palco{position:sticky;top:0;height:100vh;height:100dvh;display:grid;align-items:center;overflow:hidden}
+  .palco .wrap{display:grid;gap:clamp(20px,5vw,72px);grid-template-columns:minmax(0,1fr);align-items:center;width:100%}
+  @media (min-width:860px){.palco .wrap{grid-template-columns:minmax(0,1fr) auto}}
+  .passos{list-style:none;margin:0;padding:0;display:grid;gap:18px;counter-reset:p}
+  .passos li{counter-increment:p;padding-left:46px;position:relative;opacity:.38;transition:opacity .3s var(--ease)}
+  .passos li::before{content:counter(p);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-weight:700;font-size:14px}
+  .passos li.ativo{opacity:1}
+  .passos li.ativo::before{background:var(--acento);border-color:var(--acento);color:#fff}
+  .passos strong{display:block;font-size:18px}
+  .passos span{color:var(--suave)}
+  .rotulo{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:#FFF1C9;color:#5B4300;border-radius:6px;padding:3px 8px;margin-bottom:12px}
+  .lado .acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  @media (max-width:859px){
+    .lado{order:2}
+    .passos li{display:none}.passos li.ativo{display:block}
+    .lado h2{display:none}
+    .palco .wrap{gap:16px}
+    .lado .acoes{margin-top:12px}
+    .passos li{padding-top:0}
+  }
+
+  /* ===== O celular ===== */
+  .fone{--h:min(600px,calc(100dvh - 300px));height:var(--h);width:calc(var(--h) * .5);max-width:88vw;margin:0 auto;border-radius:38px;padding:10px;background:#111;box-shadow:inset 0 0 0 2px #2b2b2b,0 40px 80px -40px rgba(0,0,0,.55)}
+  @media (min-width:860px){.fone{--h:min(680px,calc(100dvh - 80px))}}
+  .tela{height:100%;border-radius:30px;overflow:hidden;display:flex;flex-direction:column;background:var(--wa-fundo);
+    background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1.5px);background-size:14px 14px;font-size:13.5px;line-height:1.4}
+  .topo-wa{background:var(--wa-topo);color:#fff;display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
+  .avatar{width:34px;height:34px;border-radius:50%;background:#E8C9A8;color:#5a3a1c;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+  .topo-wa b{display:block;font-size:14.5px;line-height:1.2}
+  .topo-wa small{opacity:.85;font-size:12px}
+  .msgs{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:10px 10px 8px;margin:0;list-style:none}
+  .dia,.cripto{align-self:center;font-size:11.5px;background:#fff;border-radius:8px;padding:3px 10px;color:#54656f;box-shadow:0 1px .5px rgba(0,0,0,.13)}
+  .cripto{background:#FFF5C4;text-align:center;max-width:88%}
+  .msg{max-width:82%;padding:6px 8px 4px;border-radius:10px;box-shadow:0 1px .5px rgba(0,0,0,.13);position:relative;
+    transition:opacity .35s var(--ease),transform .45s var(--ease)}
+  .msg[data-de=eu]{align-self:flex-end;background:var(--wa-eu);border-top-right-radius:2px}
+  .msg[data-de=ele]{align-self:flex-start;background:var(--wa-ele);border-top-left-radius:2px}
+  .meta{display:flex;justify-content:flex-end;align-items:center;gap:3px;font-size:10.5px;color:#667781;margin-top:2px}
+  .meta svg{width:16px;height:11px;color:#8696a0}
+  .msg.lida .meta svg{color:var(--wa-lido)}
+  .foto{width:100%;aspect-ratio:4/3;border-radius:6px;margin-bottom:4px;background:linear-gradient(150deg,#d9d2c4,#b9ad98 55%,#8f826d);position:relative}
+  .foto::after{content:"";position:absolute;inset:auto 14% 18% 14%;height:38%;border:2px dashed rgba(255,255,255,.75);border-radius:4px}
+  .evento{margin-top:6px;border-top:1px solid rgba(0,0,0,.08);padding-top:6px;display:flex;gap:8px;align-items:center}
+  .evento svg{width:22px;height:22px;color:var(--wa-topo);flex:none}
+  .evento small{display:block;color:#667781}
+  .digitando{align-self:flex-start;background:#fff;border-radius:10px;border-top-left-radius:2px;padding:10px 12px;display:flex;gap:4px;box-shadow:0 1px .5px rgba(0,0,0,.13)}
+  .digitando i{width:7px;height:7px;border-radius:50%;background:#9aa5ac;animation:pula 1s infinite}
+  .digitando i:nth-child(2){animation-delay:.15s}.digitando i:nth-child(3){animation-delay:.3s}
+  @keyframes pula{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-3px);opacity:1}}
+  .barra-wa{display:flex;gap:8px;align-items:center;padding:8px 10px 12px}
+  .barra-wa span{flex:1;background:#fff;border-radius:20px;padding:8px 12px;color:#8696a0;font-size:13px}
+  .barra-wa i{width:36px;height:36px;border-radius:50%;background:#00A884;flex:none}
+
+  /* estado conduzido pela rolagem (só com JS e com movimento) */
+  /* Oculta só para os olhos: continua no DOM e no leitor de tela (sem visibility:hidden). */
+  .msgs{position:relative}
+  .com-movimento .msg.oculta{position:absolute;left:10px;bottom:8px;opacity:0;transform:translateY(14px) scale(.98);pointer-events:none}
+
+  /* ===== Versão parada: movimento reduzido ou escolha da pessoa ===== */
+  .parada .conversa{height:auto}
+  .parada .palco{position:static;height:auto;padding:24px 0 72px}
+  .parada .fone{--h:auto;height:auto;width:min(380px,92vw)}
+  .parada .tela{height:auto}
+  .parada .msgs{overflow:visible}
+  .parada .digitando{display:none}
+  .parada .passos li{opacity:1;display:block}
+  .parada .lado h2{display:block}
+
+  .fim{padding:clamp(56px,9vw,104px) 0;background:var(--noite);color:#F1EEE8}
+  .fim p{color:#C9C4BA;max-width:56ch}
+  footer{padding:28px 0;font-size:14px;color:var(--suave)}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="intro">
+  <div class="wrap">
+    <p class="sobre">Reformas Exemplo · como funciona</p>
+    <h1>Da foto do banheiro à visita marcada, em uma conversa.</h1>
+    <p>Role a página: a conversa abaixo se escreve sozinha e mostra exatamente qual é o primeiro passo.</p>
+  </div>
+</header>
+
+<section class="conversa" id="conversa" aria-labelledby="t-conversa" style="--n:6">
+  <div class="palco">
+    <div class="wrap">
+      <div class="lado">
+        <span class="rotulo">Conversa ilustrativa</span>
+        <h2 id="t-conversa">Três mensagens e está marcado</h2>
+        <ol class="passos" id="passos">
+          <li data-desde="0"><strong>Você manda uma foto</strong><span>Do espaço e das medidas aproximadas.</span></li>
+          <li data-desde="3"><strong>Recebe uma ideia de valor</strong><span>Antes de qualquer visita, sem compromisso.</span></li>
+          <li data-desde="4"><strong>Marca a visita técnica</strong><span>No dia e horário que você escolher.</span></li>
+        </ol>
+        <div class="acoes">
+          <a class="btn btn--wa" id="wa-conversa" href="#">Mandar minha foto</a>
+          <button class="btn btn--linha" type="button" id="bt-parada" aria-pressed="false">Ver a conversa inteira</button>
+        </div>
+      </div>
+
+      <div class="fone" role="group" aria-label="Exemplo de conversa no WhatsApp">
+        <div class="tela">
+          <div class="topo-wa" aria-hidden="true">
+            <span class="avatar">RE</span>
+            <span><b>Reformas Exemplo</b><small id="status">online</small></span>
+          </div>
+          <ol class="msgs" id="msgs">
+            <li class="dia" aria-hidden="true">Hoje</li>
+            <li class="cripto" aria-hidden="true">As mensagens são protegidas com a criptografia de ponta a ponta.</li>
+            <!-- A conversa mora no HTML: funciona sem JS e o leitor de tela lê tudo. -->
+            <li class="msg" data-de="eu" data-h="09:12">Oi! Vi o site de vocês. Quero reformar o banheiro.</li>
+            <li class="msg" data-de="ele" data-h="09:13">Olá! Manda uma foto do espaço e as medidas aproximadas que já te passamos uma ideia de valor.</li>
+            <li class="msg" data-de="eu" data-h="09:15" data-foto="Foto do banheiro com as medidas">Tem uns 2 x 1,5 m.</li>
+            <li class="msg" data-de="ele" data-h="09:17">Recebido! Para esse tamanho, a reforma completa fica a partir de R$&nbsp;0.000 (valor de exemplo). Quer marcar a visita técnica gratuita?</li>
+            <li class="msg" data-de="eu" data-h="09:18">Quero! Sábado de manhã dá?</li>
+            <li class="msg" data-de="ele" data-h="09:18" data-evento="Visita técnica|Sábado, 9:00">Fechado: sábado, às 9h. Mandamos a confirmação na sexta.</li>
+          </ol>
+          <div class="barra-wa" aria-hidden="true"><span>Mensagem</span><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fim">
+  <div class="wrap">
+    <p class="sobre" style="color:#9d978c">Sua vez</p>
+    <h2>Comece pela foto.</h2>
+    <p>Abra o WhatsApp com a mensagem pronta e anexe a foto do espaço.</p>
+    <a class="btn btn--wa" id="wa-fim" href="#">Mandar minha foto agora</a>
+  </div>
+</section>
+<footer><div class="wrap">Exemplo da skill <strong>conversa-whatsapp-no-scroll</strong>. Conversa, nome e valores ilustrativos. Licença MIT.</div></footer>
+
+<script>
+const DADOS = {
+  negocio: "Reformas Exemplo",
+  whatsapp: "+55 (00) 00000-0000",   // EXEMPLO FICTÍCIO (DDD 00). TROCAR pelo número do cliente.
+  ctaConversa: "Quero um orçamento de reforma. Vou mandar a foto do espaço e as medidas."
+};
+const numeroWa = (b) => { let d = String(b || "").replace(/\D/g, ""); if (d.length === 10 || d.length === 11) d = "55" + d; return /^55\d{10,11}$/.test(d) ? d : ""; };
+const linkWa = (t) => { const n = numeroWa(DADOS.whatsapp); const q = encodeURIComponent(`Olá, ${DADOS.negocio}!\n${t}\n(vim pelo site)`); return n ? `https://wa.me/${n}?text=${q}` : `https://api.whatsapp.com/send?text=${q}`; };
+["wa-conversa", "wa-fim"].forEach((id) => { const a = document.getElementById(id); a.href = linkWa(DADOS.ctaConversa); a.target = "_blank"; a.rel = "noopener"; });
+
+/* ---- Monta os detalhes de cada bolha a partir dos data-* ---- */
+const TIQUE = '<svg viewBox="0 0 16 11" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6l3 3 6-7M6 9l1 1 6-8"/></svg>';
+const CAL = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+const msgs = [...document.querySelectorAll("#msgs .msg")];
+msgs.forEach((m) => {
+  const texto = m.textContent.trim();
+  m.textContent = "";
+  if (m.dataset.foto) { const f = document.createElement("div"); f.className = "foto"; f.setAttribute("role", "img"); f.setAttribute("aria-label", m.dataset.foto); m.append(f); }
+  const p = document.createElement("span"); p.textContent = texto; m.append(p);
+  if (m.dataset.evento) {
+    const [tit, quando] = m.dataset.evento.split("|");
+    const ev = document.createElement("div"); ev.className = "evento";
+    ev.innerHTML = CAL + "<span><b></b><small></small></span>";
+    ev.querySelector("b").textContent = tit; ev.querySelector("small").textContent = quando + " · Adicionar à agenda";
+    m.append(ev);
+  }
+  const meta = document.createElement("span"); meta.className = "meta";
+  meta.innerHTML = `<span></span>${m.dataset.de === "eu" ? TIQUE : ""}`;
+  meta.firstChild.textContent = m.dataset.h;
+  m.append(meta);
+  // Prefixo só para leitor de tela: quem fala.
+  const sr = document.createElement("span"); sr.className = "sr-quem"; sr.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)";
+  sr.textContent = m.dataset.de === "eu" ? "Cliente, " + m.dataset.h + ": " : DADOS.negocio + ", " + m.dataset.h + ": ";
+  m.prepend(sr);
+});
+const digitando = document.createElement("li");
+digitando.className = "digitando"; digitando.setAttribute("aria-hidden", "true"); digitando.hidden = true;
+digitando.innerHTML = "<i></i><i></i><i></i>";
+document.getElementById("msgs").append(digitando);
+
+/* ---- Versão parada: sistema OU botão (a escolha fica salva) ---- */
+const docEl = document.documentElement, bt = document.getElementById("bt-parada");
+const reduzido = matchMedia("(prefers-reduced-motion: reduce)");
+function escolhaSalva() { try { return localStorage.getItem("conversa-parada"); } catch (e) { return null; } }
+function aplicarModo() {
+  const salvo = escolhaSalva();
+  const parada = salvo ? salvo === "1" : reduzido.matches;
+  docEl.classList.toggle("parada", parada);
+  docEl.classList.toggle("com-movimento", !parada);
+  bt.setAttribute("aria-pressed", String(parada));
+  bt.textContent = parada ? "Ver a conversa se escrevendo" : "Ver a conversa inteira";
+  if (parada) { msgs.forEach((m) => m.classList.remove("oculta")); msgs.forEach((m) => m.classList.add("lida")); digitando.hidden = true; document.getElementById("status").textContent = "online"; document.querySelectorAll("#passos li").forEach((li) => li.classList.add("ativo")); }
+  else pedir();
+}
+bt.addEventListener("click", () => {
+  const agora = !docEl.classList.contains("parada");
+  try { localStorage.setItem("conversa-parada", agora ? "1" : "0"); } catch (e) {}
+  aplicarModo();
+});
+reduzido.addEventListener("change", aplicarModo);
+
+/* ---- Tudo derivado do progresso: ir e voltar nunca quebra ---- */
+const sec = document.getElementById("conversa");
+const n = msgs.length;
+const limitar = (v) => Math.max(0, Math.min(1, v));
+let quadro = 0, ativa = false;
+function atualizar() {
+  quadro = 0;
+  if (docEl.classList.contains("parada")) return;
+  const r = sec.getBoundingClientRect(), vh = innerHeight;
+  const p = limitar(-r.top / (r.height - vh));
+  // Primeira mensagem já aparece no início; a última chega antes do fim (respiro de 8%).
+  const pos = 1 + limitar(p / .92) * (n - 1);
+  let mostradas = Math.floor(pos);
+  const frac = pos - mostradas;
+  const proxima = msgs[mostradas];
+  const escrevendo = !!proxima && proxima.dataset.de === "ele" && frac > .35;
+  msgs.forEach((m, i) => {
+    m.classList.toggle("oculta", i >= mostradas);
+    // "lida" quando a empresa já respondeu ou está digitando depois desta mensagem.
+    const respostaDepois = msgs.slice(i + 1, mostradas).some((x) => x.dataset.de === "ele") || (escrevendo && i < mostradas);
+    m.classList.toggle("lida", m.dataset.de === "eu" ? respostaDepois : true);
+  });
+  digitando.hidden = !escrevendo;
+  document.getElementById("status").textContent = escrevendo ? "digitando…" : "online";
+  // Passo ativo = o último cujo início já apareceu.
+  const ultima = mostradas - 1;
+  const passos = [...document.querySelectorAll("#passos li")];
+  const atual = passos.filter((li) => +li.dataset.desde <= ultima).pop();
+  passos.forEach((li) => li.classList.toggle("ativo", li === atual));
+}
+function pedir() { if (!quadro && ativa) quadro = requestAnimationFrame(atualizar); }
+new IntersectionObserver(([e]) => { ativa = e.isIntersecting; pedir(); }, { rootMargin: "100px 0px" }).observe(sec);
+addEventListener("scroll", pedir, { passive: true });
+addEventListener("resize", pedir);
+aplicarModo();
+ativa = true; atualizar();
+</script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ótica Exemplo · modo vitrine</title>
+<script>
+  /* Decide o modo ANTES de pintar a página: sem piscar a abertura nem o pop-up. */
+  (function () {
+    var q = new URLSearchParams(location.search), salvo = null;
+    try { salvo = sessionStorage.getItem("vitrine"); } catch (e) {}
+    var sair = q.has("sair-vitrine");
+    var ligado = !sair && (q.has("vitrine") || location.hash === "#vitrine" || salvo === "1");
+    try { if (sair) sessionStorage.removeItem("vitrine"); else if (ligado) sessionStorage.setItem("vitrine", "1"); } catch (e) {}
+    window.VITRINE = { ligado: ligado, dentro: q.has("dentro") };
+    if (ligado) {
+      document.documentElement.classList.add("vitrine");
+      if (q.has("dentro")) document.documentElement.classList.add("vitrine-dentro");
+      var m = document.createElement("meta"); m.name = "robots"; m.content = "noindex, nofollow"; document.head.appendChild(m);
+    }
+  })();
+</script>
+<style>
+  :root{
+    --fundo:#F2F4F3; --cartao:#FFFFFF; --tinta:#16242B; --suave:#52626A; --linha:rgba(22,36,43,.13);
+    --acento:#0F6E7A; --wa:#1E7A4F; --marca:#D9480F; --marca-fundo:#FFF0E6;
+    --max:1080px; --lado:clamp(18px,5vw,48px); --ease:cubic-bezier(.16,1,.3,1); --barra:56px;
+    --display:"Optima","Candara","Segoe UI",system-ui,sans-serif;
+    --corpo:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important} /* classes com display:flex não podem "desesconder" o que está hidden */
+  body{margin:0;font:16px/1.6 var(--corpo);color:var(--tinta);background:var(--fundo)}
+  :focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--lado)}
+  h1,h2{font-family:var(--display);font-weight:600;margin:0 0 12px;text-wrap:balance;letter-spacing:-.01em}
+  h1{font-size:clamp(36px,6.5vw,64px);line-height:1.04}
+  h2{font-size:clamp(26px,4vw,38px);line-height:1.1}
+  p{margin:0 0 12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid transparent;font:600 15px var(--corpo);cursor:pointer;text-decoration:none}
+  .btn--wa{background:var(--wa);color:#fff}
+  .btn--linha{background:var(--cartao);border-color:var(--linha);color:var(--tinta)}
+  header.hero{padding:clamp(56px,10vw,120px) 0 64px}
+  header.hero p{color:var(--suave);font-size:18px;max-width:56ch}
+  section{padding:56px 0;border-top:1px solid var(--linha)}
+  .grade{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+  .cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:16px;padding:20px}
+  footer{padding:32px 0 96px;color:var(--suave);font-size:15px;border-top:1px solid var(--linha)}
+
+  /* ===== Coisas que o modo vitrine desliga ===== */
+  .abertura{position:fixed;inset:0;z-index:90;background:var(--tinta);color:#fff;display:grid;place-items:center;font:600 clamp(28px,6vw,56px) var(--display);transition:opacity .5s var(--ease)}
+  .abertura.saindo{opacity:0;pointer-events:none}
+  .abertura button{position:absolute;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));font-size:15px}
+  dialog.popup{border:0;border-radius:18px;padding:24px;max-width:min(420px,92vw)}
+  dialog.popup::backdrop{background:rgba(10,20,25,.45)}
+  .cookies{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 20px 40px -24px rgba(0,0,0,.4)}
+  .wa-flutuante{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;width:56px;height:56px;border-radius:50%;background:var(--wa);display:grid;place-items:center;color:#fff}
+  .wa-flutuante svg{width:28px;height:28px}
+
+  /* ===== Modo vitrine ===== */
+  .barra-vitrine{display:none}
+  .vitrine .abertura,.vitrine .cookies{display:none!important}
+  .vitrine body{padding-top:var(--barra)}
+  .vitrine .barra-vitrine{display:flex;position:fixed;top:0;left:0;right:0;z-index:100;height:var(--barra);align-items:center;gap:8px;padding:0 12px;background:#101A1F;color:#E9F0F2;font-size:14px;overflow-x:auto;scrollbar-width:none}
+  .vitrine-dentro body{padding-top:0}
+  .vitrine-dentro .barra-vitrine{display:none}
+  .barra-vitrine .selo{flex:none;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px;background:var(--marca);color:#fff;border-radius:6px;padding:4px 8px}
+  .barra-vitrine .info{flex:none;opacity:.8;white-space:nowrap}
+  .barra-vitrine .esp{flex:1}
+  .barra-vitrine button,.barra-vitrine a{flex:none;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid rgba(233,240,242,.25);background:transparent;color:inherit;font:600 13.5px var(--corpo);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+  .barra-vitrine [aria-pressed=true]{background:rgba(233,240,242,.14)}
+  .barra-vitrine .so-cel{display:none}
+  @media (max-width:640px){.barra-vitrine .info,.barra-vitrine .so-pc{display:none}.barra-vitrine .so-cel{display:inline}.barra-vitrine{gap:6px;padding:0 8px}.barra-vitrine button,.barra-vitrine a{padding:6px 10px}}
+  /* Etiqueta em linha (não absoluta): nunca cria rolagem lateral perto da borda. */
+  .vitrine.marcas [data-exemplo]{outline:2px dashed var(--marca);outline-offset:2px;background-color:var(--marca-fundo);border-radius:4px}
+  .vitrine.marcas [data-exemplo]::before{content:"exemplo: " attr(data-exemplo);display:inline-block;margin:0 6px 2px 0;font:600 11px/1.3 var(--corpo);color:#fff;background:var(--marca);padding:2px 6px;border-radius:4px;vertical-align:middle;white-space:normal}
+  .pendencias{position:fixed;top:calc(var(--barra) + 8px);right:12px;z-index:101;width:min(360px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--cartao);border:1px solid var(--linha);border-radius:14px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5);padding:14px}
+  .pendencias ol{margin:8px 0 0;padding-left:20px}
+  .pendencias li{margin:4px 0}
+  .pendencias a{color:var(--acento)}
+  dialog.celular{border:0;padding:0;background:transparent;max-width:none;max-height:none;overflow:visible}
+  dialog.celular::backdrop{background:rgba(10,20,25,.75)}
+  .moldura{width:414px;height:min(868px,calc(100vh - 40px));padding:12px;border-radius:44px;background:#0d0d0d;box-shadow:0 40px 80px -30px #000}
+  .moldura iframe{width:390px;height:100%;border:0;border-radius:32px;background:#fff;display:block}
+  dialog.celular .fechar{position:absolute;top:-6px;right:-56px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:22px;cursor:pointer}
+  .previa-wa{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:102;width:min(380px,calc(100vw - 24px));background:#0B5C4F;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 30px 60px -30px #000}
+  .previa-wa pre{white-space:pre-wrap;font:14px/1.45 var(--corpo);margin:8px 0;background:#DCF8C6;color:#111;border-radius:10px;padding:10px}
+  .previa-wa .acoes{display:flex;gap:8px;flex-wrap:wrap}
+  .previa-wa a,.previa-wa button{color:#fff;font:600 14px var(--corpo);background:rgba(255,255,255,.15);border:0;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+  .toast{position:fixed;left:50%;top:calc(var(--barra) + 12px);transform:translateX(-50%);z-index:103;background:#101A1F;color:#fff;border-radius:10px;padding:10px 14px;font-size:14px}
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="barra-vitrine" role="region" aria-label="Controles do modo vitrine">
+  <span class="selo">Vitrine</span>
+  <span class="info">Dados de exemplo destacados · sem pop-ups</span>
+  <span class="esp"></span>
+  <button type="button" id="bt-marcas" aria-pressed="true">Marcas</button>
+  <button type="button" id="bt-pend" aria-expanded="false" aria-controls="pendencias"><span class="so-pc">Pendências&nbsp;(</span><span class="so-cel">Faltam&nbsp;</span><span id="n-pend">0</span><span class="so-pc">)</span></button>
+  <button type="button" id="bt-celular" class="so-pc">Ver no celular</button>
+  <button type="button" id="bt-link"><span class="so-pc">Copiar&nbsp;</span>link</button>
+  <a id="bt-sair" href="?sair-vitrine">Sair</a>
+</div>
+<div class="pendencias" id="pendencias" hidden>
+  <strong>O que falta o cliente enviar</strong>
+  <ol id="lista-pend"></ol>
+</div>
+
+<div class="abertura" id="abertura">Ótica Exemplo<button class="btn btn--linha" type="button" id="pular">Pular abertura</button></div>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Exame de vista e óculos prontos em 1 hora.</h1>
+    <p>Atendemos no <span data-exemplo="bairro do cliente">Bairro Exemplo</span>, de segunda a sábado. Agende pelo WhatsApp e já saia com a receita.</p>
+    <a class="btn btn--wa" data-wa="Quero agendar um exame de vista." href="#">Agendar exame</a>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="wrap">
+      <h2>Serviços</h2>
+      <div class="grade">
+        <div class="cartao"><strong>Exame de vista</strong><p>Com optometrista responsável: <span data-exemplo="nome e registro do profissional">Nome Exemplo · registro 00000</span>.</p></div>
+        <div class="cartao"><strong>Óculos em 1 hora</strong><p>Lentes simples a partir de <span data-exemplo="preço real">R$ 000</span>.</p></div>
+        <div class="cartao"><strong>Ajuste gratuito</strong><p>Troca de plaquetas e parafusos na hora.</p></div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <h2>O que dizem</h2>
+      <blockquote class="cartao" data-exemplo="avaliação real autorizada">“Saí com os óculos no mesmo dia. Atendimento muito cuidadoso.”</blockquote>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Ótica Exemplo · <span data-exemplo="endereço">Rua Exemplo, 000</span> · <span data-exemplo="telefone">(00) 0000-0000</span></p>
+    <p>Exemplo da skill <strong>modo-vitrine</strong>. Licença MIT.</p>
+  </div>
+</footer>
+
+<a class="wa-flutuante" data-wa="Vim pelo site e queria tirar uma dúvida." href="#" aria-label="Conversar no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg></a>
+
+<div class="cookies" id="cookies" hidden>
+  <span>Usamos cookies para medir visitas.</span>
+  <span><button class="btn btn--linha" type="button" id="cookies-ok">Entendi</button></span>
+</div>
+
+<dialog class="popup" id="popup" aria-labelledby="popup-t">
+  <h2 id="popup-t">Ganhe 10% no primeiro óculos</h2>
+  <p>Receba o cupom pelo WhatsApp.</p>
+  <form method="dialog"><button class="btn btn--linha">Agora não</button></form>
+</dialog>
+
+<dialog class="celular" id="celular" aria-label="Prévia no celular">
+  <div class="moldura"><iframe id="ifr" title="Site em tela de celular" loading="lazy"></iframe></div>
+  <form method="dialog"><button class="fechar" aria-label="Fechar prévia">×</button></form>
+</dialog>
+
+<script>
+const DADOS = {
+  negocio: "Ótica Exemplo",
+  whatsapp: "+55 (00) 00000-0000",          // EXEMPLO FICTÍCIO (DDD 00). TROCAR.
+  popupAposMs: 1500, aberturaMs: 1800
+};
+const V = window.VITRINE;
+const $ = (id) => document.getElementById(id);
+const numeroWa = (b) => { let d = String(b || "").replace(/\D/g, ""); if (d.length === 10 || d.length === 11) d = "55" + d; return /^55\d{10,11}$/.test(d) ? d : ""; };
+const msgWa = (t) => `Olá, ${DADOS.negocio}!\n${t}\n(vim pelo site)`;
+const linkWa = (t) => { const n = numeroWa(DADOS.whatsapp); const q = encodeURIComponent(msgWa(t)); return n ? `https://wa.me/${n}?text=${q}` : `https://api.whatsapp.com/send?text=${q}`; };
+document.querySelectorAll("a[data-wa]").forEach((a) => { a.href = linkWa(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; });
+
+/* ===== Tudo que interrompe passa por aqui ===== */
+const podeInterromper = () => !V.ligado;
+
+/* Abertura: só fora da vitrine, uma vez por sessão, pulada com movimento reduzido. */
+(function () {
+  const ab = $("abertura");
+  let vista = false; try { vista = sessionStorage.getItem("abertura-vista") === "1"; } catch (e) {}
+  if (!podeInterromper() || vista || matchMedia("(prefers-reduced-motion: reduce)").matches) { ab.remove(); return; }
+  const sair = () => { ab.classList.add("saindo"); setTimeout(() => ab.remove(), 500); try { sessionStorage.setItem("abertura-vista", "1"); } catch (e) {} };
+  $("pular").onclick = sair; setTimeout(sair, DADOS.aberturaMs);
+  addEventListener("keydown", (e) => { if (e.key === "Escape") sair(); }, { once: true });
+})();
+
+/* Pop-up e aviso de cookies: nunca na vitrine. */
+if (podeInterromper()) {
+  setTimeout(() => { if (!document.querySelector("dialog[open]")) $("popup").showModal(); }, DADOS.popupAposMs);
+  let ok = false; try { ok = localStorage.getItem("cookies-ok") === "1"; } catch (e) {}
+  if (!ok) $("cookies").hidden = false;
+  $("cookies-ok").onclick = () => { $("cookies").hidden = true; try { localStorage.setItem("cookies-ok", "1"); } catch (e) {} };
+  // Medição só fora da vitrine: apresentações não sujam os números do cliente.
+  // carregarAnalytics();
+}
+
+/* ===== Controles da vitrine ===== */
+if (V.ligado) {
+  const docEl = document.documentElement;
+  docEl.classList.add("marcas");
+  const itens = [...document.querySelectorAll("[data-exemplo]")];
+  $("n-pend").textContent = itens.length;
+  itens.forEach((el, i) => {
+    el.id = el.id || "exemplo-" + (i + 1);
+    const li = document.createElement("li"), a = document.createElement("a");
+    a.href = "#" + el.id; a.textContent = el.dataset.exemplo;
+    a.onclick = (e) => { e.preventDefault(); el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+    li.append(a); $("lista-pend").append(li);
+  });
+
+  $("bt-marcas").onclick = () => { const on = docEl.classList.toggle("marcas"); $("bt-marcas").setAttribute("aria-pressed", String(on)); };
+  $("bt-pend").onclick = () => { const p = $("pendencias"); p.hidden = !p.hidden; $("bt-pend").setAttribute("aria-expanded", String(!p.hidden)); };
+
+  /* Link para mandar ao cliente: sempre com ?vitrine, sem lixo de hash. */
+  const linkVitrine = () => { const u = new URL(location.href); u.hash = ""; u.search = "?vitrine"; return u.href; };
+  const toast = (t) => { const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
+  $("bt-link").onclick = async () => {
+    const url = linkVitrine();
+    try {
+      if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({ title: document.title, url }); return; }
+      await navigator.clipboard.writeText(url); toast("Link da vitrine copiado");
+    } catch (e) { prompt("Copie o link da vitrine:", url); }
+  };
+  $("bt-sair").href = (() => { const u = new URL(location.href); u.hash = ""; u.search = "?sair-vitrine"; return u.href; })();
+
+  /* Prévia no celular (computador): o próprio site num iframe de 390px. */
+  $("bt-celular").onclick = () => { const u = new URL(linkVitrine()); u.search = "?vitrine&dentro"; $("ifr").src = u.href; $("celular").showModal(); };
+
+  /* WhatsApp na vitrine: mostra a mensagem que o cliente vai receber, em vez de abrir um número de exemplo. */
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href*='wa.me'],a[href*='api.whatsapp.com']");
+    if (!a) return;
+    e.preventDefault();
+    document.querySelector(".previa-wa")?.remove();
+    const box = document.createElement("div"); box.className = "previa-wa"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Prévia da mensagem de WhatsApp");
+    box.innerHTML = "<strong>No site publicado, este botão abre o WhatsApp do cliente com:</strong><pre></pre><div class='acoes'><button type='button'>Fechar</button></div>";
+    box.querySelector("pre").textContent = new URL(a.href).searchParams.get("text");
+    box.querySelector("button").onclick = () => { box.remove(); a.focus(); };
+    document.body.append(box); box.querySelector("button").focus();
+  });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") { document.querySelector(".previa-wa")?.remove(); $("pendencias").hidden = true; } });
+}
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
     "name": "Escritório 2D contributors"
   },
   "metadata": {
-    "description": "Skills abertas (MIT) para Claude Code em português do Brasil: redes sociais, prospecção, WhatsApp, vídeo com IA e orquestração.",
+    "description": "Skills abertas (MIT) para Claude Code em português do Brasil: criação de sites de alto nível, redes sociais, prospecção, WhatsApp, vídeo com IA e orquestração.",
     "version": "1.0.0"
   },
   "plugins": [
@@ -129,6 +129,464 @@
         "anuncios"
       ],
       "category": "marketing",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "biblioteca-de-prompts",
+      "source": "./skills/biblioteca-de-prompts",
+      "strict": false,
+      "description": "Escolhe sozinho, na biblioteca de prompts do projeto (pasta prompts/ com INDICE.md), o prompt profissional que combina com o pedido, adapta os <...> ao caso da pessoa perguntando só o que falta e entrega o trabalho aos agentes e skills list",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "prompts",
+        "orquestracao"
+      ],
+      "category": "desenvolvimento",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "blocos-de-conversao",
+      "source": "./skills/blocos-de-conversao",
+      "strict": false,
+      "description": "Monta os blocos que transformam visita em contato num site de negócio local, na ordem que converte - provas (avaliações, números, selos), preço/planos, garantia, FAQ e CTA final - com textos prontos e uma trava contra depoimento falso (tudo",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "camera-na-foto-webgl",
+      "source": "./skills/camera-na-foto-webgl",
+      "strict": false,
+      "description": "Faz a câmera \"andar\" dentro de uma foto comum usando um mapa de profundidade (claro = perto) e um shader WebGL de paralaxe - o que está perto cresce e se desloca mais que o fundo, como um passeio filmado.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "carregar-skill",
+      "source": "./skills/carregar-skill",
+      "strict": false,
+      "description": "Use SEMPRE que a tarefa pedir uma técnica, ferramenta ou especialista que não está entre as skills carregadas (ex.: GSAP, Three.js, Remotion, SEO, anúncios, legenda, banco de dados, um agente especialista).",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "conformidade-por-nicho",
+      "source": "./skills/conformidade-por-nicho",
+      "strict": false,
+      "description": "Regras de publicidade de conselhos profissionais e de anúncios para sites de negócio local - CRECI/COFECI (imobiliária), CRO/CFO (dentista), CRM/CFM (publicidade médica), CRMV (veterinária), CREFITO/COFFITO (fisioterapia), CRP/CFP (psicolog",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "conversa-whatsapp-no-scroll",
+      "source": "./skills/conversa-whatsapp-no-scroll",
+      "strict": false,
+      "description": "Cria uma seção com um celular realista em que uma conversa de WhatsApp se escreve conforme a rolagem (mensagens, \"digitando…\", tiques azuis, foto, cartão de agenda), para mostrar o primeiro contato e reduzir o medo de chamar, com versão par",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "dados-do-cliente",
+      "source": "./skills/dados-do-cliente",
+      "strict": false,
+      "description": "Separa todo o conteúdo do cliente de um site de negócio local (nome, WhatsApp, endereço, horários, serviços, preços, fotos, registro profissional, textos de interface) num único dados.js ou JSON, com uma faixa visível \"dados de exemplo\" até",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "entradas-no-scroll",
+      "source": "./skills/entradas-no-scroll",
+      "strict": false,
+      "description": "Entradas de elementos ao rolar a página com IntersectionObserver - catálogo declarativo [seletor, tipo, escada, atraso], títulos que entram letra a letra ou palavra a palavra com desfoque e leve rotação (sem prejudicar o leitor de tela), pa",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "formulario-que-chega",
+      "source": "./skills/formulario-que-chega",
+      "strict": false,
+      "description": "Faz o formulário de contato de um site estático chegar de verdade no e-mail do cliente sem servidor próprio (Web3Forms ou Formspree, com a chave fora do repositório e injetada no deploy) e uma newsletter que realmente envia a inscrição, com",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "galeria-horizontal-presa",
+      "source": "./skills/galeria-horizontal-presa",
+      "strict": false,
+      "description": "Seção presa (sticky) em que a rolagem vertical anda uma fileira de fotos para o lado - portfólio, obras, pratos, ambientes, depoimentos - com distância medida pelo scrollWidth (qualquer quantidade de itens), fotos levemente desalinhadas, ba",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "gerador-de-nicho",
+      "source": "./skills/gerador-de-nicho",
+      "strict": false,
+      "description": "Monta um site novo de negócio local a partir de um molde (motor comum + dados.js + bloco final de CSS + imagens) e troca de nicho sem deixar restos do anterior - ids, classes, textos de interface, tokens, imagens e preloads de outro nicho.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "hero-cinematografico",
+      "source": "./skills/hero-cinematografico",
+      "strict": false,
+      "description": "Receita de hero de alto nível para site de negócio local - foto ou vídeo de luz única em tela cheia (100dvh), camadas com profundidade (foto, palavra gigante \"dentro\" da foto, primeiro plano recortado por cima), véu de 90° para leitura, tít",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "linhas-sobre-foto",
+      "source": "./skills/linhas-sobre-foto",
+      "strict": false,
+      "description": "Conteúdo que ensina em cima da foto - linhas SVG finas que se desenham sobre a imagem etapa por etapa (método, avaliação, medidas, como funciona) numa seção presa, e um mapa de pontos clicáveis de 44 px que explicam cada parte, com lista de",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "modal-e-slider-acessiveis",
+      "source": "./skills/modal-e-slider-acessiveis",
+      "strict": false,
+      "description": "Padrões prontos e testados de modal (diálogo) acessível - dialog nativo com showModal, foco que entra e fica preso, Esc, fundo inerte, foco devolvido sem pular a página, folha inferior no celular - e de slider/régua arrastável (antes e depo",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "modo-vitrine",
+      "source": "./skills/modo-vitrine",
+      "strict": false,
+      "description": "Acrescenta a um site de negócio local um \"modo vitrine\" para apresentar e vender o site ao cliente - liga por ?vitrine (e fica na sessão), pula a abertura, bloqueia pop-ups, aviso de cookies e medição, destaca cada dado de exemplo com etiqu",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "motor-rolagem-vars",
+      "source": "./skills/motor-rolagem-vars",
+      "strict": false,
+      "description": "Motor de rolagem sem biblioteca, com um único laço requestAnimationFrame que calcula o progresso de cada seção e grava variáveis CSS (--p, --a, --b, --t, --q, --tx…) para o CSS mover tudo com translate, rotate, scale, opacity e clip-path.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "movimento-reduzido-real",
+      "source": "./skills/movimento-reduzido-real",
+      "strict": false,
+      "description": "Faz a versão parada COMPLETA de um site com muita animação, ligada sozinha pelo prefers-reduced-motion do sistema (sem depender de ?calmo na URL) - sem abertura, entradas já visíveis, cenas presas viram lista, canvas/partículas/WebGL param,",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "objeto-que-se-monta",
+      "source": "./skills/objeto-que-se-monta",
+      "strict": false,
+      "description": "Faz o objeto-símbolo do negócio (casa, prato, roda, frasco, luminária, painel solar…) se montar na tela a partir de recortes de UMA imagem, todos no mesmo quadro.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "particulas-de-foto",
+      "source": "./skills/particulas-de-foto",
+      "strict": false,
+      "description": "Transforma uma foto ou ilustração em milhares de pontos coloridos que se espalham como areia e voltam a formar a imagem (com a rolagem, um clique ou o mouse), em canvas 2D com buffer de pixels ou em WebGL para dezenas de milhares de pontos.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "pedido-com-sacola",
+      "source": "./skills/pedido-com-sacola",
+      "strict": false,
+      "description": "Cria uma sacola de pedido sem servidor para site de negócio local - adicionar itens, quantidades com + e −, soma em reais, entrega ou retirada com taxa, endereço, pagamento, observação, sacola guardada no aparelho e sincronizada entre abas ",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "qa-site-artefato",
+      "source": "./skills/qa-site-artefato",
+      "strict": false,
+      "description": "Checklist e script de QA (Playwright + Chromium, Node) para site estático de negócio local antes de dizer \"pronto\" ou mostrar ao cliente - abre o site em 390x844 e 1440x900, tira prints, mede rolagem lateral, alvos de toque menores que 44px",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "regua-antes-depois",
+      "source": "./skills/regua-antes-depois",
+      "strict": false,
+      "description": "Régua arrastável que compara duas imagens do mesmo enquadramento - antes × depois (reforma, limpeza, restauração, paisagismo) ou foto × camadas (a mesma foto com e sem medidas, anotações, planta, leitura técnica, a \"régua educativa\") - aces",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "ritmo-da-pagina",
+      "source": "./skills/ritmo-da-pagina",
+      "strict": false,
+      "description": "Controla o ritmo de sites imersivos de negócio local - abertura (intro) de no máximo ~3 s, pulável por botão, Esc, toque e link, mostrada só na primeira visita e nunca com botão focável escondido do leitor de tela; no máximo 3 a 4 cenas pre",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "secao-sazonal",
+      "source": "./skills/secao-sazonal",
+      "strict": false,
+      "description": "Cria uma seção de data comemorativa (Natal, Black Friday, Dia das Mães, dos Pais, dos Namorados, das Crianças, Páscoa) que liga e desliga sozinha pela data no fuso America/Sao_Paulo, com contagem regressiva correta (\"Faltam 7 dias\", \"Falta ",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "tema-por-nicho",
+      "source": "./skills/tema-por-nicho",
+      "strict": false,
+      "description": "Monta e audita o tema visual de um site de negócio local (perfumaria, imobiliária, clínica, restaurante, oficina, advocacia…) como variáveis CSS - paleta de 4 papéis sem preto nem branco puros, um \"metal\" em 3 tons, 3 fontes com papéis fixo",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "video-em-destaque",
+      "source": "./skills/video-em-destaque",
+      "strict": false,
+      "description": "Coloca um vídeo leve em destaque num site de negócio local - pôster local, muted + playsinline + loop, nenhum byte baixado até ele chegar perto da tela, toca só com 40% visível e pausa ao sair, botões próprios de pausar e ligar som (48px), ",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "whatsapp-contextual",
+      "source": "./skills/whatsapp-contextual",
+      "strict": false,
+      "description": "Faz cada botão de WhatsApp de um site montar uma mensagem diferente a partir do que a pessoa escolheu (serviço, data, período, itens, imóvel, plano, resposta de quiz), com wa.me + encodeURIComponent, número vindo dos dados do cliente e um b",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
       "skills": [
         "./"
       ]
