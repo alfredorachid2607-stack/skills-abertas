@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "escritorio-2d": {
+      "source": { "source": "github", "repo": "alfredorachid2607-stack/site-imoveis" }
+    }
+  },
+  "enabledPlugins": {
+    "escritorio-painel@escritorio-2d": true
+  }
+}
