@@ -590,6 +590,23 @@
       "skills": [
         "./"
       ]
+    },
+    {
+      "name": "time-de-marketing",
+      "source": "./skills/time-de-marketing",
+      "strict": false,
+      "description": "Monta e roda um time de marketing de uma pessoa só com o Claude: 7 módulos (pesquisa e conteúdo, estúdio criativo, distribuição e comunidade, e-mail, leads e agenda, busca e site, ciclo de análise) que funcionam em ciclo semanal, com aprova",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "sites",
+        "landing-page",
+        "ui-ux"
+      ],
+      "category": "design",
+      "skills": [
+        "./"
+      ]
     }
   ]
 }

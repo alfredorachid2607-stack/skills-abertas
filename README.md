@@ -42,6 +42,7 @@ qualquer ação pública e com segredos sempre fora do chat.
 | [`tema-por-nicho`](skills/tema-por-nicho/SKILL.md) | Monta e audita o tema visual de um site de negócio local (perfumaria, imobiliária, clínica, restaurante, oficina, advocacia…) como variáveis CSS - paleta de 4 papéis sem preto nem branco puros, um "metal" em 3 tons, 3 fontes com papéis fixo |
 | [`video-em-destaque`](skills/video-em-destaque/SKILL.md) | Coloca um vídeo leve em destaque num site de negócio local - pôster local, muted + playsinline + loop, nenhum byte baixado até ele chegar perto da tela, toca só com 40% visível e pausa ao sair, botões próprios de pausar e ligar som (48px),  |
 | [`whatsapp-contextual`](skills/whatsapp-contextual/SKILL.md) | Faz cada botão de WhatsApp de um site montar uma mensagem diferente a partir do que a pessoa escolheu (serviço, data, período, itens, imóvel, plano, resposta de quiz), com wa.me + encodeURIComponent, número vindo dos dados do cliente e um b |
+| [`time-de-marketing`](skills/time-de-marketing/SKILL.md) | Monta e roda um time de marketing de uma pessoa só com o Claude: 7 módulos (pesquisa e conteúdo, estúdio criativo, distribuição e comunidade, e-mail, leads e agenda, busca e site, ciclo de análise) que funcionam em ciclo semanal, com aprova |
 
 Cada pasta tem `SKILL.md` (instruções para o Claude), `scripts/` (Python 3 só com biblioteca padrão)
 e `exemplos/`. Todos os scripts têm `--help`.
